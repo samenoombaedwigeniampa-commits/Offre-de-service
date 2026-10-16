@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Lumina Créative — Offre de services (vidéo)</title>
+<style>
+@font-face{font-family:Gelasio;src:url(assets/gelasio-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Gelasio;src:url(assets/gelasio-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Gelasio;src:url(assets/gelasio-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Gelasio;src:url(assets/gelasio-latin-400-italic.woff2);font-weight:400;font-style:italic}
+@font-face{font-family:Gelasio;src:url(assets/gelasio-latin-500-italic.woff2);font-weight:500;font-style:italic}
+@font-face{font-family:Lato;src:url(assets/lato-latin-300-normal.woff2);font-weight:300}
+@font-face{font-family:Lato;src:url(assets/lato-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Lato;src:url(assets/lato-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Lato;src:url(assets/lato-latin-900-normal.woff2);font-weight:900}
+
+:root{--ink:#0e0e0e;--card:#171717;--line:#2a2a2a;--gold:#D4AF37;--gold2:#B08D2E;--cream:#F5F3EE;--txt:#F3F0E8;--mute:#8f8b83}
+html,body{margin:0;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--ink);font-family:Lato,sans-serif;color:var(--txt)}
+#bg,#grid,#glow,#vign{position:absolute;inset:0}
+#grid{background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:90px 90px}
+#glow{background:radial-gradient(circle at 50% 50%,rgba(212,175,55,.16),rgba(212,175,55,.05) 35%,transparent 62%);width:1800px;height:1800px;inset:auto;left:-360px;top:60px}
+#vign{background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.65) 100%)}
+canvas#bg{width:1080px;height:1920px}
+.scene{position:absolute;inset:0;display:none}
+.abs{position:absolute}
+.label{position:absolute;left:90px;font:700 26px Lato;letter-spacing:.32em;color:var(--gold);text-transform:uppercase;white-space:nowrap}
+.label::before{content:'';display:inline-block;width:56px;height:2px;background:var(--gold);vertical-align:middle;margin-right:22px;margin-top:-4px}
+.h{position:absolute;left:90px;right:90px;font-family:Gelasio;font-weight:500;font-size:100px;line-height:1.1;letter-spacing:-.012em;color:var(--txt)}
+.g{color:var(--gold);font-style:italic}
+.w{display:inline-block;will-change:transform,opacity,filter}
+.ln{display:block}
+.mute{color:var(--mute)}
+.card{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.cardc{position:absolute;background:var(--cream);color:#111;border-radius:22px;overflow:hidden}
+.tag{position:absolute;left:30px;bottom:26px;font:700 22px Lato;letter-spacing:.24em;color:var(--gold);text-transform:uppercase}
+.cardc .tag{color:var(--gold2)}
+.chip{display:inline-block;padding:16px 28px;border:1.5px solid rgba(212,175,55,.55);border-radius:60px;font:700 26px Lato;letter-spacing:.06em;color:var(--txt);margin:0 12px 14px 0;background:rgba(212,175,55,.06)}
+svg .d{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#brand{position:absolute;left:90px;top:96px;display:flex;align-items:center;gap:22px}
+#brand img{height:74px}
+#brand span{font:700 22px Lato;letter-spacing:.42em;color:var(--txt)}
+#brand small{display:block;font:400 17px Lato;letter-spacing:.5em;color:var(--gold);margin-top:6px}
+#foot{position:absolute;left:90px;right:90px;top:1790px;border-top:1px solid rgba(176,141,46,.6);padding-top:16px;display:flex;justify-content:space-between;font:400 20px Lato;letter-spacing:.22em;color:var(--mute);text-transform:uppercase}
+.flare{position:absolute;width:0;height:0}
+.flare i{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%}
+.flare .c{width:120px;height:120px;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,236,170,.5) 25%,transparent 65%)}
+.flare .hx{width:520px;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,rgba(255,240,200,.95),transparent)}
+.flare .vx{width:6px;height:360px;border-radius:6px;background:linear-gradient(180deg,transparent,rgba(255,240,200,.95),transparent)}
+.flare .halo{width:420px;height:420px;background:radial-gradient(circle,rgba(212,175,55,.35),transparent 60%)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg" width="1080" height="1920"></canvas>
+  <div id="glow"></div>
+  <div id="grid"></div>
+  <canvas id="dust" class="abs" width="1080" height="1920" style="left:0;top:0"></canvas>
+
+  <!-- ============ A : accroche ============ -->
+  <section class="scene" id="A">
+    <div class="label" id="A_lb" style="top:330px">Offre de services · 2026</div>
+    <div class="h" style="top:410px;font-size:122px">
+      <span class="ln" id="A1">Vous avez un <span class="g">produit.</span></span>
+      <span class="ln" id="A2">Un <span class="g">savoir-faire.</span></span>
+      <span class="ln" id="A3">Une <span class="g">entreprise.</span></span>
+    </div>
+    <div class="abs" style="top:1020px;left:90px;right:90px;display:flex;gap:36px">
+      <div class="card" id="A_i1" style="position:relative;width:276px;height:330px">
+        <svg width="276" height="250" viewBox="0 0 276 250"><g class="d" stroke="#D4AF37" stroke-width="4">
+          <path pathLength="1" d="M138 50 L218 92 L218 182 L138 224 L58 182 L58 92 Z"/>
+          <path pathLength="1" d="M58 92 L138 134 L218 92 M138 134 L138 224"/>
+          <path pathLength="1" d="M98 71 L178 113"/></g></svg>
+        <div class="tag">Produit</div></div>
+      <div class="card" id="A_i2" style="position:relative;width:276px;height:330px">
+        <svg width="276" height="250" viewBox="0 0 276 250"><g class="d" stroke="#D4AF37" stroke-width="4">
+          <path pathLength="1" d="M138 40 C144 110 160 126 226 136 C160 146 144 162 138 232 C132 162 116 146 50 136 C116 126 132 110 138 40 Z"/>
+          <circle pathLength="1" cx="208" cy="62" r="14"/></g></svg>
+        <div class="tag">Savoir-faire</div></div>
+      <div class="card" id="A_i3" style="position:relative;width:276px;height:330px">
+        <svg width="276" height="250" viewBox="0 0 276 250"><g class="d" stroke="#D4AF37" stroke-width="4">
+          <path pathLength="1" d="M64 224 L64 84 L150 52 L150 224 M150 112 L212 132 L212 224 M40 224 L236 224"/>
+          <path pathLength="1" d="M90 104 h30 M90 140 h30 M90 176 h30 M176 160 h14 M176 192 h14"/></g></svg>
+        <div class="tag">Entreprise</div></div>
+    </div>
+  </section>
+
+  <!-- ============ B : constat ============ -->
+  <section class="scene" id="B">
+    <div class="label" id="B_lb" style="top:330px">Le constat</div>
+    <div class="h" id="B_h1" style="top:410px;font-size:86px">Mais pour que vos clients vous <span class="g">remarquent,</span> vous <span class="g">choisissent</span> et <span class="g">reviennent…</span></div>
+    <div class="h" id="B_h2" style="top:885px;font-size:86px"><span class="mute">il faut</span> une image <span class="g">claire</span> et une présence <span class="g">régulière.</span></div>
+    <div class="abs" id="B_cal" style="top:1240px;left:138px;width:804px"></div>
+    <div class="abs" id="B_cap" style="top:1640px;left:90px;right:90px;text-align:center;font:400 30px Lato;letter-spacing:.2em;color:var(--mute);text-transform:uppercase">La régularité inspire confiance</div>
+  </section>
+
+  <!-- ============ C : révélation logo ============ -->
+  <section class="scene" id="C">
+    <div class="h" id="C_pre" style="top:470px;text-align:center;font:300 54px Lato;letter-spacing:.02em;color:#c9c5bc">C'est exactement pour cela que</div>
+    <div class="abs" id="C_glow" style="left:-60px;top:330px;width:1200px;height:1200px;background:radial-gradient(circle,rgba(212,175,55,.28),rgba(212,175,55,.08) 38%,transparent 62%)"></div>
+    <img class="abs" id="C_mono" src="assets/logo_mono.png" style="left:340px;top:610px;width:400px">
+    <img class="abs" id="C_word" src="assets/logo_word.png" style="left:160px;top:1230px;width:760px">
+    <img class="abs" id="C_tag" src="assets/logo_tag.png" style="left:220px;top:1446px;width:640px">
+    <div class="flare" id="C_fl" style="left:652px;top:979px"><i class="halo"></i><i class="hx"></i><i class="vx"></i><i class="c"></i></div>
+  </section>
+
+  <!-- ============ D : qui sommes-nous ============ -->
+  <section class="scene" id="D">
+    <div class="label" id="D_lb" style="top:330px">Qui sommes-nous</div>
+    <div class="h" id="D_h" style="top:410px;font-size:104px">Une agence,<br><span class="g">trois expertises.</span></div>
+    <div class="abs" style="top:700px;left:90px;right:90px">
+      <div class="abs" id="D_r1" style="top:0;left:0;right:0;height:160px;border-top:1px solid #333"><span class="abs" style="top:40px;font:500 60px Gelasio;color:var(--gold)">01</span><span class="abs" style="top:40px;left:150px;font:500 60px Gelasio">Image de marque</span></div>
+      <div class="abs" id="D_r2" style="top:170px;left:0;right:0;height:160px;border-top:1px solid #333"><span class="abs" style="top:40px;font:500 60px Gelasio;color:var(--gold)">02</span><span class="abs" style="top:40px;left:150px;font:500 60px Gelasio">Création visuelle</span></div>
+      <div class="abs" id="D_r3" style="top:340px;left:0;right:0;height:160px;border-top:1px solid #333;border-bottom:1px solid #333"><span class="abs" style="top:40px;font:500 60px Gelasio;color:var(--gold)">03</span><span class="abs" style="top:40px;left:150px;font:500 60px Gelasio">Formation</span></div>
+    </div>
+    <div class="abs" id="D_pin" style="top:1300px;left:90px;right:90px;height:150px">
+      <div class="abs" id="D_ring1" style="left:60px;top:75px;width:0;height:0"></div>
+      <svg class="abs" style="left:10px;top:0" width="100" height="140" viewBox="0 0 100 140"><path class="d" pathLength="1" id="D_pinp" stroke="#D4AF37" stroke-width="5" d="M50 130 C20 90 10 72 10 50 A40 40 0 0 1 90 50 C90 72 80 90 50 130 Z"/><circle id="D_dot" cx="50" cy="50" r="14" fill="#D4AF37"/></svg>
+      <div class="abs" style="left:140px;top:22px;font:700 24px Lato;letter-spacing:.3em;color:var(--gold)">BASÉE À</div>
+      <div class="abs" style="left:140px;top:58px;font:500 58px Gelasio">Ouagadougou<span class="mute" style="font:300 40px Lato"> · Burkina Faso</span></div>
+    </div>
+  </section>
+
+  <!-- ============ E : pourquoi ============ -->
+  <section class="scene" id="E">
+    <div class="label" id="E_lb" style="top:330px">Pourquoi Lumina</div>
+    <div class="abs" id="E_num" style="top:360px;left:70px;font:500 440px/1 Gelasio;color:var(--gold);letter-spacing:-.04em"><span id="E_n">8</span><span style="font-size:260px;vertical-align:top;position:relative;top:40px">+</span></div>
+    <div class="abs" id="E_sub" style="top:470px;left:520px;right:90px;font:300 50px/1.25 Lato;color:var(--txt)">ans d'expérience<br><span style="font-weight:700">commerciale</span><br><span class="mute" style="font-size:34px;line-height:1.4">auprès des entreprises<br>et des institutions</span></div>
+    <div class="h" id="E_h1" style="top:1000px;font-size:90px">Des créations pensées pour <span class="g" id="E_vendre" style="position:relative">vendre.</span></div>
+    <div class="abs" id="E_ul" style="top:1206px;left:90px;width:0;height:5px;background:var(--gold);border-radius:4px"></div>
+    <div class="h" id="E_h2" style="top:1420px;font:300 64px/1.2 Lato;color:var(--mute)">Pas seulement pour être belles.</div>
+  </section>
+
+  <!-- ============ F : quatre pôles ============ -->
+  <section class="scene" id="F">
+    <div class="h" id="F_h" style="top:330px;font-size:104px">Quatre pôles.<br><span class="g">Une seule exigence.</span></div>
+    <div id="F_cards"></div>
+  </section>
+
+  <!-- ============ G : branding ============ -->
+  <section class="scene" id="G">
+    <div class="label" id="G_lb" style="top:300px">Pôle 01</div>
+    <div class="h" id="G_h" style="top:360px;font-size:150px">Branding</div>
+    <div class="h" id="G_sub" style="top:550px;font:300 42px Lato;color:var(--mute)">Créer ou renouveler votre identité de marque.</div>
+    <div class="cardc" id="G_logo" style="left:90px;top:660px;width:440px;height:460px">
+      <svg width="440" height="380" viewBox="0 0 440 380"><g class="d" stroke-width="5">
+        <circle id="G_c" pathLength="1" cx="220" cy="180" r="120" stroke="#111"/>
+        <path id="G_s" pathLength="1" stroke="#B08D2E" d="M220 100 C226 160 240 174 300 180 C240 186 226 200 220 260 C214 200 200 186 140 180 C200 174 214 160 220 100 Z"/></g>
+        <text id="G_t" x="220" y="350" text-anchor="middle" font-family="Lato" font-weight="700" font-size="24" letter-spacing="8" fill="#111">VOTRE MARQUE</text></svg>
+      <div class="tag">Logo</div></div>
+    <div class="card" id="G_pal" style="left:550px;top:660px;width:440px;height:220px">
+      <div class="abs" style="left:30px;top:34px;display:flex;gap:22px">
+        <i class="sw" style="width:78px;height:78px;border-radius:50%;background:#C0592B;display:block"></i>
+        <i class="sw" style="width:78px;height:78px;border-radius:50%;background:#2F5D50;display:block"></i>
+        <i class="sw" style="width:78px;height:78px;border-radius:50%;background:#E9D8B4;display:block"></i>
+        <i class="sw" style="width:78px;height:78px;border-radius:50%;background:#D4AF37;display:block"></i></div>
+      <div class="tag">Charte graphique</div></div>
+    <div class="card" id="G_typo" style="left:550px;top:900px;width:440px;height:220px">
+      <div class="abs" style="left:30px;top:6px;font:500 120px Gelasio;color:var(--txt)">Aa</div>
+      <div class="abs" style="left:210px;top:40px;font:300 26px/1.5 Lato;color:var(--mute)">Nom<br>Slogan<br>Ton de voix</div>
+      <div class="tag">Image de marque</div></div>
+    <div class="card" id="G_pack" style="left:90px;top:1140px;width:900px;height:300px">
+      <svg class="abs" style="left:24px;top:14px" width="420" height="240" viewBox="0 0 420 240"><g class="d" stroke="#D4AF37" stroke-width="4">
+        <path pathLength="1" d="M60 80 L140 50 L220 80 L220 200 L140 230 L60 200 Z M60 80 L140 110 L220 80 M140 110 L140 230"/>
+        <path pathLength="1" d="M300 40 h40 v24 c26 10 36 30 36 54 v100 h-112 v-100 c0 -24 10 -44 36 -54 Z"/>
+        <path pathLength="1" d="M276 140 h88 M276 180 h88"/></g></svg>
+      <div class="abs" style="left:470px;top:60px;right:30px;font:500 46px/1.15 Gelasio">Emballages<br><span class="mute" style="font:300 28px/1.4 Lato">Étiquettes et déclinaisons par gamme.</span></div>
+      <div class="tag" style="left:470px">Prêt à imprimer</div></div>
+    <div class="h" id="G_cap" style="top:1500px;font:italic 500 58px/1.2 Gelasio;color:var(--gold)">De l'idée… jusqu'au produit en rayon.</div>
+  </section>
+
+  <!-- ============ H : réseaux sociaux ============ -->
+  <section class="scene" id="H">
+    <div class="label" id="H_lb" style="top:300px">Pôle 02</div>
+    <div class="h" id="H_h" style="top:360px;font-size:108px">Pages pro &amp;<br><span class="g">réseaux sociaux</span></div>
+    <div class="abs" id="H_phone" style="left:90px;top:660px;width:420px;height:860px;border-radius:58px;border:3px solid #2e2e2e;background:#141414;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)">
+      <div class="abs" id="H_ban" style="left:0;top:0;right:0;height:180px;background:linear-gradient(120deg,#B08D2E,#D4AF37 55%,#f1dc93)"></div>
+      <div class="abs" id="H_av" style="left:30px;top:120px;width:124px;height:124px;border-radius:50%;background:var(--cream);border:6px solid #141414;font:500 52px/124px Gelasio;color:#111;text-align:center">VM</div>
+      <div class="abs" style="left:30px;top:262px;font:700 32px Lato">Votre Marque</div>
+      <div class="abs" style="left:30px;top:304px;font:400 22px Lato;color:var(--mute)">Boutique · Ouagadougou</div>
+      <div class="abs" id="H_btn" style="left:30px;top:350px;width:170px;height:54px;border-radius:30px;background:var(--gold);color:#111;font:700 22px/54px Lato;text-align:center">Suivre</div>
+      <div class="abs" style="left:214px;top:350px;width:170px;height:54px;border-radius:30px;border:2px solid #333;font:700 22px/50px Lato;text-align:center">Message</div>
+      <div class="abs" id="H_grid" style="left:12px;top:432px;width:396px"></div>
+    </div>
+    <div class="abs" id="H_list" style="left:560px;top:690px;width:440px"></div>
+    <div class="abs" id="H_cap" style="left:560px;top:1350px;width:440px;font:500 50px/1.15 Gelasio">Nous les animons <span class="g">chaque semaine.</span></div>
+    <div class="abs" id="H_offers" style="left:90px;top:680px;width:900px;height:760px"></div>
+    <div class="abs" id="H_note" style="left:90px;right:90px;top:1480px;text-align:center;font:300 32px Lato;color:var(--mute)">Formules sur devis · adaptées à vos besoins</div>
+  </section>
+
+  <!-- ============ I : contenu ============ -->
+  <section class="scene" id="I">
+    <div class="label" id="I_lb" style="top:300px">Pôle 03</div>
+    <div class="h" id="I_h" style="top:360px;font-size:118px">Création<br><span class="g">de contenu</span></div>
+    <div class="card" id="I_t1" style="left:90px;top:680px;width:435px;height:400px">
+      <div class="abs" style="left:24px;top:24px;right:24px;height:270px;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#f3cf7a,#c0592b)">
+        <div class="abs" id="I_sun" style="left:150px;top:60px;width:110px;height:110px;border-radius:50%;background:#fff3cf"></div>
+        <svg class="abs" style="left:0;bottom:0" width="387" height="150" viewBox="0 0 387 150"><path d="M0 150 L0 90 L90 30 L170 100 L250 50 L387 120 L387 150 Z" fill="#2F5D50"/><path d="M0 150 L0 120 L120 80 L230 130 L387 100 L387 150 Z" fill="#1d3a32"/></svg></div>
+      <div class="tag">Visuels</div></div>
+    <div class="card" id="I_t2" style="left:555px;top:680px;width:435px;height:400px">
+      <div class="abs" id="I_car" style="left:24px;top:24px;width:387px;height:270px;overflow:hidden;border-radius:14px">
+        <div class="abs" id="I_strip" style="left:0;top:0;height:270px;width:1161px;display:flex">
+          <div style="width:387px;height:270px;background:var(--cream);color:#111;font:500 44px/1.1 Gelasio;padding:34px;box-sizing:border-box">5 astuces<br><span style="color:#B08D2E;font-style:italic">pour vendre</span></div>
+          <div style="width:387px;height:270px;background:#D4AF37;color:#111;font:500 120px/270px Gelasio;text-align:center">01</div>
+          <div style="width:387px;height:270px;background:#2a2a2a;color:var(--txt);font:500 120px/270px Gelasio;text-align:center">02</div></div></div>
+      <div class="abs" id="I_dots" style="right:30px;bottom:34px;display:flex;gap:10px"><i style="width:12px;height:12px;border-radius:50%;background:#555;display:block"></i><i style="width:12px;height:12px;border-radius:50%;background:#555;display:block"></i><i style="width:12px;height:12px;border-radius:50%;background:#555;display:block"></i></div>
+      <div class="tag">Carrousels</div></div>
+    <div class="card" id="I_t3" style="left:90px;top:1110px;width:435px;height:400px">
+      <div class="abs" style="left:24px;top:24px;right:24px;height:270px;border-radius:14px;background:#0b0b0b;border:1px solid #2a2a2a">
+        <svg class="abs" style="left:146px;top:88px" width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="46" fill="rgba(212,175,55,.15)" stroke="#D4AF37" stroke-width="3"/><path d="M38 30 L68 48 L38 66 Z" fill="#D4AF37"/></svg>
+        <div class="abs" style="left:20px;right:20px;bottom:20px;height:6px;border-radius:4px;background:#2a2a2a"><div id="I_prog" style="height:6px;border-radius:4px;background:var(--gold);width:0"></div></div></div>
+      <div class="tag">Vidéos courtes</div></div>
+    <div class="card" id="I_t4" style="left:555px;top:1110px;width:435px;height:400px">
+      <div class="abs" style="left:30px;top:30px;font:500 40px Gelasio;color:var(--gold)">“</div>
+      <div class="abs" id="I_lines" style="left:30px;top:96px;right:30px"></div>
+      <div class="tag">Textes prêts à publier</div></div>
+    <div class="abs" id="I_o1" style="left:90px;top:1550px;width:435px;height:120px;border-radius:70px;background:var(--gold);color:#111;font:700 30px/120px Lato;text-align:center">Nous créons pour vous</div>
+    <div class="abs" id="I_o2" style="left:555px;top:1550px;width:435px;height:120px;border-radius:70px;border:2px solid var(--gold);box-sizing:border-box;color:var(--txt);font:700 30px/116px Lato;text-align:center">Ou on vous apprend</div>
+  </section>
+
+  <!-- ============ J : formations IA ============ -->
+  <section class="scene" id="J">
+    <div class="label" id="J_lb" style="top:300px">Pôle 04</div>
+    <div class="h" id="J_h" style="top:360px;font-size:96px">Formations à<br>l'<span class="g">intelligence artificielle</span></div>
+    <div class="abs" id="J_ml" style="left:90px;top:720px;font:700 26px Lato;letter-spacing:.32em;color:var(--mute)">LA MÉTHODE</div>
+    <div class="abs" id="J_clair" style="left:80px;top:750px;font:600 230px/1 Gelasio;color:var(--gold);letter-spacing:.06em;white-space:nowrap"></div>
+    <div class="card" id="J_box" style="left:90px;top:1040px;width:900px;height:300px">
+      <div class="abs" style="left:34px;top:28px;display:flex;gap:10px"><i style="width:14px;height:14px;border-radius:50%;background:#C0592B;display:block"></i><i style="width:14px;height:14px;border-radius:50%;background:#D4AF37;display:block"></i><i style="width:14px;height:14px;border-radius:50%;background:#2F5D50;display:block"></i></div>
+      <div class="abs" style="right:34px;top:22px;font:700 20px Lato;letter-spacing:.28em;color:var(--mute)">VOTRE CONSIGNE</div>
+      <div class="abs" id="J_type" style="left:34px;top:76px;right:34px;font:400 38px/1.4 Lato;color:var(--txt)"></div>
+    </div>
+    <div class="abs" id="J_c1" style="left:90px;top:1400px;width:435px;height:130px;border-radius:24px;background:rgba(212,175,55,.08);border:1.5px solid rgba(212,175,55,.5);box-sizing:border-box">
+      <svg class="abs" style="left:30px;top:33px" width="64" height="64" viewBox="0 0 64 64"><path d="M36 4 L12 36 H30 L26 60 L52 26 H34 Z" fill="none" stroke="#D4AF37" stroke-width="4" stroke-linejoin="round"/></svg>
+      <div class="abs" style="left:108px;top:42px;font:500 38px Gelasio;white-space:nowrap">Créer plus vite</div></div>
+    <div class="abs" id="J_c2" style="left:555px;top:1400px;width:435px;height:130px;border-radius:24px;background:rgba(212,175,55,.08);border:1.5px solid rgba(212,175,55,.5);box-sizing:border-box">
+      <svg class="abs" style="left:30px;top:33px" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#D4AF37" stroke-width="4"/><path id="J_hand" d="M32 32 L32 14" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/><path d="M32 32 L44 38" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/></svg>
+      <div class="abs" style="left:108px;top:42px;font:500 38px Gelasio;white-space:nowrap">Gagner du temps</div></div>
+  </section>
+
+  <!-- ============ K : démarche ============ -->
+  <section class="scene" id="K">
+    <div class="label" id="K_lb" style="top:300px">Notre démarche</div>
+    <div class="h" id="K_h" style="top:360px;font-size:110px">Une démarche<br><span class="g">simple.</span></div>
+    <div class="abs" id="K_line" style="left:134px;top:745px;width:3px;height:0;background:linear-gradient(#D4AF37,#B08D2E)"></div>
+    <div id="K_steps"></div>
+  </section>
+
+  <!-- ============ L : engagements ============ -->
+  <section class="scene" id="L">
+    <div class="label" id="L_lb" style="top:300px">Nos engagements</div>
+    <div class="h" id="L_h" style="top:360px;font-size:110px">Des engagements<br><span class="g">tenus.</span></div>
+    <div id="L_rows"></div>
+  </section>
+
+  <!-- ============ M : confiance ============ -->
+  <section class="scene" id="M">
+    <div class="label" id="M_lb" style="top:300px">Ils nous ont fait confiance</div>
+    <div class="h" id="M_h" style="top:360px;font-size:110px">Ils nous ont <span class="g">déjà</span><br>fait confiance.</div>
+    <div id="M_names"></div>
+    <div class="h" id="M_you" style="top:1470px;text-align:center;font:italic 500 56px Gelasio;color:var(--gold)">Et bientôt, vous ?</div>
+  </section>
+
+  <!-- ============ N : appel à l'action ============ -->
+  <section class="scene" id="N">
+    <div class="h" id="N_h" style="top:330px;font-size:128px;text-align:center;left:60px;right:60px">Votre marque<br>mérite de <span class="g" id="N_b">briller.</span></div>
+    <div class="flare" id="N_fl" style="left:820px;top:560px"><i class="halo"></i><i class="hx"></i><i class="vx"></i><i class="c"></i></div>
+    <div class="abs" id="N_b1" style="left:90px;top:900px;width:435px;height:120px;border-radius:70px;background:var(--gold);color:#111;font:700 30px/120px Lato;text-align:center">Premier échange offert</div>
+    <div class="abs" id="N_b2" style="left:555px;top:900px;width:435px;height:120px;border-radius:70px;border:2px solid var(--gold);box-sizing:border-box;font:700 30px/116px Lato;text-align:center">Devis sous 48 h</div>
+    <div class="cardc" id="N_card" style="left:90px;top:1080px;width:900px;height:520px">
+      <div class="abs" style="left:60px;top:56px;font:700 24px Lato;letter-spacing:.32em;color:var(--gold2)">PARLONS DE VOTRE PROJET</div>
+      <div class="abs" style="left:60px;top:96px;width:56px;height:2px;background:var(--gold2)"></div>
+      <div class="abs" style="left:60px;top:140px;font:500 64px/1.3 Gelasio;color:#111">+226 57 07 03 08<br>+226 51 06 86 86</div>
+      <div class="abs" style="left:60px;top:340px;font:400 34px Lato;color:#111">samenoombaedwigeniampa@gmail.com</div>
+      <div class="abs" style="left:60px;top:400px;font:300 32px Lato;color:#6d6a63">Ouagadougou, Burkina Faso</div>
+      <img class="abs" src="assets/logo_mono.png" style="right:60px;bottom:50px;height:110px;filter:invert(1)">
+    </div>
+  </section>
+
+  <!-- ============ O : final ============ -->
+  <section class="scene" id="O">
+    <div class="abs" id="O_glow" style="left:-60px;top:330px;width:1200px;height:1200px;background:radial-gradient(circle,rgba(212,175,55,.26),rgba(212,175,55,.07) 38%,transparent 62%)"></div>
+    <img class="abs" id="O_mono" src="assets/logo_mono.png" style="left:355px;top:520px;width:370px">
+    <img class="abs" id="O_word" src="assets/logo_word.png" style="left:180px;top:1080px;width:720px">
+    <img class="abs" id="O_tag" src="assets/logo_tag.png" style="left:240px;top:1286px;width:600px">
+    <div class="flare" id="O_fl" style="left:645px;top:870px"><i class="halo"></i><i class="hx"></i><i class="vx"></i><i class="c"></i></div>
+    <div class="abs" id="O_ct" style="left:90px;right:90px;top:1420px;text-align:center;font:400 34px/1.6 Lato;color:var(--mute)">+226 57 07 03 08 · +226 51 06 86 86<br><span style="font-size:30px">samenoombaedwigeniampa@gmail.com</span></div>
+  </section>
+
+  <div id="brand"><img src="assets/logo_mono.png"><div><span>LUMINA</span><small>CRÉATIVE</small></div></div>
+  <div id="foot"><span>Lumina Créative · Offre de services</span><span>Ouagadougou · 2026</span></div>
+  <div id="vign"></div>
+  <div id="black" class="abs" style="inset:0;background:#000;opacity:0"></div>
+</div>
+
+<script src="timeline.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const E={out:x=>1-Math.pow(1-x,3),io:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,back:x=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)},lin:x=>x};
+const P=(t,a,d)=>clamp((t-a)/d);
+const T=TL;
+// time at which a substring is spoken inside a segment (weighted by punctuation pauses)
+function at(id,sub,off=0){const s=T[id],txt=s.say;const i=sub==null?0:txt.indexOf(sub);if(i<0)throw new Error('missing '+sub+' in '+id);
+  const w=c=>'.!?…'.includes(c)?8:',:;'.includes(c)?4:1;let pre=0,tot=0;for(let k=0;k<txt.length;k++){const x=w(txt[k]);if(k<i)pre+=x;tot+=x}
+  return s.start+s.dur*pre/tot+off}
+const S=id=>T[id].start, EN=id=>T[id].end;
+
+// ---- generic animation helpers ----
+function rise(el,t,t0,{d=.75,dy=46,blur=10,sc=0}={}){const p=E.out(P(t,t0,d));el.style.opacity=p;
+  el.style.transform=`translateY(${(1-p)*dy}px)`+(sc?` scale(${1-sc*(1-p)})`:'');el.style.filter=blur&&p<1?`blur(${(1-p)*blur}px)`:'none';return p}
+function pop(el,t,t0,d=.6){const p=P(t,t0,d);const e=E.back(p);el.style.opacity=clamp(p*2.2);el.style.transform=`scale(${.6+.4*e})`;return p}
+function draw(paths,t,t0,d=1,stag=.15){paths.forEach((p,i)=>{const k=E.io(P(t,t0+i*stag,d));p.style.strokeDasharray=1;p.style.strokeDashoffset=1-k})}
+function split(el){ // wrap every word in span.w, keeping inline highlight spans
+  const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const parts=c.textContent.split(/(\s+)/);const f=document.createDocumentFragment();
+      parts.forEach(p=>{if(!p)return;if(/^\s+$/.test(p))f.appendChild(document.createTextNode(' '));else{const s=document.createElement('span');s.className='w';s.textContent=p;f.appendChild(s)}});c.replaceWith(f)}
+    else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})};walk(el);return [...el.querySelectorAll('.w')]}
+const WORDS={};
+function words(el,t,t0,t1){const ws=WORDS[el.id]||(WORDS[el.id]=split(el));const n=ws.length;const st=n>1?(t1-t0)/(n-1):0;
+  ws.forEach((w,i)=>rise(w,t,t0+i*st,{d:.6,dy:34,blur:8}))}
+function flare(el,t,t0,{d=1.6,s=1}={}){const p=P(t,t0,d);const k=p<.25?E.out(p/.25):1-E.io((p-.25)/.75);el.style.opacity=k;
+  el.style.transform=`scale(${(.4+.8*k)*s}) rotate(${p*40}deg)`}
+function scene(id,tin,tout,t,fo=.45){const el=$(id);if(t<tin-.05||t>tout+.02){el.style.display='none';return false}
+  el.style.display='block';const o=1-E.io(P(t,tout-fo,fo));el.style.opacity=o;el.style.transform=`translateY(${-(1-o)*40}px)`;el.style.filter=o<1?`blur(${(1-o)*8}px)`:'none';return true}
+
+// ---- build dynamic content ----
+(function build(){
+  // calendar grid
+  const cal=$('B_cal');const days=['L','M','M','J','V','S','D'];let h='';
+  days.forEach((d,i)=>h+=`<div class="abs" style="left:${i*118}px;top:0;width:96px;text-align:center;font:700 24px Lato;letter-spacing:.2em;color:#77746d">${d}</div>`);
+  for(let r=0;r<3;r++)for(let c=0;c<7;c++){const post=[0,2,4].includes(c);h+=`<div class="abs cal ${post?'post':''}" style="left:${c*118}px;top:${56+r*118}px;width:96px;height:96px;border-radius:18px;border:1.5px solid #333;box-sizing:border-box"></div>`}
+  cal.innerHTML=h;
+  // four poles
+  const poles=[['01','Branding'],['02','Pages pro & réseaux'],['03','Création de contenu'],['04','Formations IA']];
+  $('F_cards').innerHTML=poles.map((p,i)=>{const cr=i%2===1;return `<div class="${cr?'cardc':'card'} fc" style="left:90px;right:90px;top:${740+i*190}px;height:166px;border-radius:14px">
+    <span class="abs" style="left:46px;top:38px;font:500 78px/1 Gelasio;color:${cr?'#B08D2E':'#D4AF37'}">${p[0]}</span>
+    <span class="abs" style="left:190px;top:52px;font:500 56px/1 Gelasio">${p[1]}</span>
+    <span class="abs" style="right:40px;top:68px;font:700 20px Lato;letter-spacing:.28em;color:${cr?'#B08D2E':'#D4AF37'}">PÔLE ${p[0]}</span></div>`}).join('');
+  // phone posts
+  const cols=['#C0592B','#D4AF37','#2F5D50','#E9D8B4','#8a5a3c','#f1dc93','#2a2a2a','#B08D2E','#c98a5a'];
+  $('H_grid').innerHTML=cols.map((c,i)=>`<div class="abs hp" style="left:${(i%3)*134}px;top:${Math.floor(i/3)*134}px;width:128px;height:128px;background:${c};border-radius:6px"></div>`).join('');
+  // networks
+  const nets=[['f','Facebook','Fèsse-bouk'],['◎','Instagram','Instagram'],['♪','TikTok','Tiktok'],['in','LinkedIn','Linkédine'],['✆','WhatsApp Business','Ouatsap']];
+  $('H_list').innerHTML=nets.map((n,i)=>`<div class="abs hn" data-k="${n[2]}" style="left:0;top:${i*126}px;height:100px;width:440px">
+     <div class="abs hi" style="left:0;top:4px;width:92px;height:92px;border-radius:50%;border:2px solid #D4AF37;box-sizing:border-box;font:700 38px/88px Lato;text-align:center;color:#D4AF37">${n[0]}</div>
+     <div class="abs" style="left:118px;top:26px;font:500 44px Gelasio;white-space:nowrap">${n[1]}</div></div>`).join('');
+  // offers
+  const offs=[['Essentiel','Pour être présent',['1 réseau social','2 publications / sem.','Rapport mensuel']],
+              ['Croissance','Pour développer votre audience',['2 réseaux sociaux','3 publications / sem.','1 vidéo courte / sem.','Gestion des messages']],
+              ['Prémium','Pour une présence forte',['Jusqu\'à 3 réseaux','5 publications / sem.','2 vidéos / sem.','Accompagnement pub']]];
+  $('H_offers').innerHTML=offs.map((o,i)=>{const hi=i===1;return `<div class="abs ho" data-k="${o[0]}" style="left:${i*308}px;top:${hi?0:40}px;width:284px;height:${hi?720:660}px;border-radius:22px;box-sizing:border-box;padding:${hi?'84px':'40px'} 26px 0;${hi?'background:#D4AF37;color:#111':'background:#171717;border:1px solid #2a2a2a'}">
+     ${hi?'<div style="position:absolute;left:26px;top:34px;font:700 18px Lato;letter-spacing:.2em">LA PLUS DEMANDÉE</div>':''}
+     <div style="font:500 50px Gelasio">${o[0]==='Prémium'?'Premium':o[0]}</div>
+     <div style="font:400 23px/1.3 Lato;color:${hi?'#3b3216':'#8f8b83'};margin-top:10px;min-height:60px">${o[1]}</div>
+     <div style="width:46px;height:2px;background:${hi?'#111':'#D4AF37'};margin:22px 0 26px"></div>
+     ${o[2].map(b=>`<div style="font:400 24px/1.3 Lato;margin-bottom:18px;padding-left:22px;position:relative"><span style="position:absolute;left:0;top:-1px;color:${hi?'#111':'#D4AF37'}">•</span>${b}</div>`).join('')}
+     <div style="position:absolute;left:26px;bottom:36px;font:700 20px Lato;letter-spacing:.24em;color:${hi?'#111':'#D4AF37'}">SUR DEVIS</div></div>`}).join('');
+  // text lines
+  $('I_lines').innerHTML=[300,340,250,320,180].map((w,i)=>`<div class="tl" style="height:16px;border-radius:8px;background:${i===0?'#D4AF37':'#3a3a3a'};margin-bottom:22px;width:0" data-w="${w}"></div>`).join('');
+  // CLAIR
+  $('J_clair').innerHTML='CLAIR'.split('').map(c=>`<span class="w cl">${c}</span>`).join('');
+  // steps
+  const steps=[['Échange','Un premier rendez-vous offert'],['Proposition','Un devis clair et détaillé'],['Création','Selon le calendrier convenu'],['Validation','Vos ajustements inclus'],['Livraison','Vos fichiers finaux, et un suivi']];
+  $('K_steps').innerHTML=steps.map((s,i)=>`<div class="abs ks" data-k="${s[0]}" style="left:90px;top:${700+i*175}px;width:900px;height:150px">
+     <div class="abs kc" style="left:0;top:0;width:90px;height:90px;border-radius:50%;background:#111;border:2px solid #D4AF37;box-sizing:border-box;font:500 40px/86px Gelasio;color:#D4AF37;text-align:center">${i+1}</div>
+     <div class="abs" style="left:150px;top:-4px;font:500 58px Gelasio">${s[0]}</div>
+     <div class="abs" style="left:150px;top:72px;font:300 32px Lato;color:#8f8b83">${s[1]}</div></div>`).join('');
+  // engagements
+  const eng=[['Régularité','Délais respectés','les délais'],['Transparence','Un devis clair, sans surprise','le devis'],['Propriété','Vos créations vous appartiennent','vos créations'],['Confidentialité','Vos projets restent entre nous',null]];
+  $('L_rows').innerHTML=eng.map((e,i)=>`<div class="abs lr" data-k="${e[2]||''}" style="left:90px;top:${700+i*205}px;width:900px;height:180px;border-top:1px solid #2c2c2c">
+     <svg class="abs" style="left:0;top:40px" width="104" height="104" viewBox="0 0 104 104"><circle class="d lc" pathLength="1" cx="52" cy="52" r="46" stroke="#D4AF37" stroke-width="4"/><path class="d lk" pathLength="1" d="M32 54 L46 68 L74 38" stroke="#D4AF37" stroke-width="6"/></svg>
+     <div class="abs" style="left:140px;top:38px;font:700 22px Lato;letter-spacing:.3em;color:#D4AF37;text-transform:uppercase">${e[0]}</div>
+     <div class="abs" style="left:140px;top:76px;font:500 48px Gelasio;white-space:nowrap">${e[1]}</div></div>`).join('');
+  // clients
+  const cl=['Euroboss Photographie','Agence Sainte Famille Voyage','KariTrésor','CHLONAN','By Nancy','Maison des Senteurs','PRODIGIA'];
+  $('M_names').innerHTML=cl.map((c,i)=>{const last=i===6;const x=last?90:90+(i%2)*465;const w=last?900:435;
+    return `<div class="abs mn" style="left:${x}px;top:${700+Math.floor(i/2)*180}px;width:${w}px;height:150px;border-radius:20px;border:1.5px solid rgba(212,175,55,.45);background:rgba(255,255,255,.025);box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;font:500 ${c.length>20?36:44}px/1.15 Gelasio">${c}</div>`}).join('');
+})();
+
+// ---- background dust ----
+const dust=$('dust').getContext('2d');
+const R=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+const parts=[...Array(70)].map(()=>({x:R()*1080,y:R()*1920,r:.8+R()*2.4,v:8+R()*22,ph:R()*6.28,a:.15+R()*.5}));
+function bg(t){dust.clearRect(0,0,1080,1920);parts.forEach(p=>{const y=((p.y-p.v*t)%1920+1920)%1920;const x=p.x+Math.sin(t*.3+p.ph)*18;
+  const a=p.a*(.55+.45*Math.sin(t*1.3+p.ph));dust.beginPath();dust.fillStyle=`rgba(232,200,110,${a})`;dust.arc(x,y,p.r,0,6.283);dust.fill()});
+  $('glow').style.transform=`translate(${Math.sin(t*.12)*160}px,${Math.cos(t*.09)*220}px)`;
+  $('grid').style.transform=`translateY(${(t*6)%90}px)`}
+
+// ---- main render ----
+window.DURATION=T._total;
+window.render=function(t){
+  bg(t);
+  // brand + footer
+  const b0=S('s04')-.2,b1=EN('s15')+.6;const bo=E.out(P(t,b0,.8))*(1-E.io(P(t,b1,.5)));
+  $('brand').style.opacity=bo;$('brand').style.transform=`translateX(${(1-E.out(P(t,b0,.8)))*-30}px)`;$('foot').style.opacity=bo;
+
+  // A
+  if(scene('A',0,S('s02')-.1,t)){rise($('A_lb'),t,.2);
+    rise($('A1'),t,at('s01','Vous')-.15);rise($('A2'),t,at('s01','Un savoir')-.15);rise($('A3'),t,at('s01','Une entreprise')-.15);
+    [['A_i1','Vous'],['A_i2','Un savoir'],['A_i3','Une entreprise']].forEach(([id,k])=>{const t0=at('s01',k);rise($(id),t,t0,{dy:60});draw([...$(id).querySelectorAll('[pathLength]')],t,t0+.1,1.1,.25)})}
+  // B
+  if(scene('B',S('s02')-.15,S('s03')-.15,t)){rise($('B_lb'),t,S('s02')-.1);
+    words($('B_h1'),t,S('s02')-.05,at('s02','reviennent')+.1);
+    words($('B_h2'),t,at('s02','il faut')-.1,at('s02','régulière')+.1);
+    const ta=at('s02','il faut')-.2;rise($('B_cal'),t,ta-.4,{dy:40});
+    const cells=[...document.querySelectorAll('#B_cal .cal')];let k=0;
+    cells.forEach((c,i)=>{if(!c.classList.contains('post'))return;const p=E.out(P(t,ta+k*.32,.4));k++;
+      c.style.background=`rgba(212,175,55,${p*.95})`;c.style.borderColor=p>.1?'#D4AF37':'#333';c.style.transform=`scale(${.85+.15*E.back(p)})`});
+    rise($('B_cap'),t,at('s02','régulière'))}
+  // C
+  if(scene('C',S('s03')-.2,S('s04')-.05,t,.6)){
+    words($('C_pre'),t,S('s03')-.1,at('s03','que')+.05);
+    const tl=at('s03','Lumina')-.25;const pm=E.out(P(t,tl,1.2));
+    $('C_mono').style.opacity=pm;$('C_mono').style.transform=`scale(${1.18-.18*pm})`;$('C_mono').style.filter=`blur(${(1-pm)*14}px)`;
+    $('C_glow').style.opacity=pm*(.75+.25*Math.sin(t*2));
+    flare($('C_fl'),t,tl+.55,{d:1.9,s:1.1});
+    const pw=E.io(P(t,tl+.6,1.1));$('C_word').style.clipPath=`inset(0 ${(1-pw)*50}% 0 ${(1-pw)*50}%)`;$('C_word').style.opacity=clamp(pw*3);
+    rise($('C_tag'),t,tl+1.5,{dy:20});
+    const pr=P(t,tl+1.4,.6);$('C_pre').style.opacity=1-pr}
+  // D
+  if(scene('D',S('s04')-.15,S('s05')-.15,t)){rise($('D_lb'),t,S('s04')-.1);rise($('D_h'),t,S('s04'));
+    rise($('D_r1'),t,at('s04','conseil')-.1,{dy:30});rise($('D_r2'),t,at('s04','création')-.1,{dy:30});rise($('D_r3'),t,at('s04','de formation')-.1,{dy:30});
+    const tp=at('s04','basée')-.2;rise($('D_pin'),t,tp);draw([$('D_pinp')],t,tp,.9);$('D_dot').style.opacity=E.out(P(t,tp+.6,.4))}
+  // E
+  if(scene('E',S('s05')-.15,S('s06')-.15,t)){rise($('E_lb'),t,S('s05')-.1);const pn=P(t,S('s05'),1.3);
+    $('E_n').textContent=Math.max(1,Math.round(8*E.out(pn)));rise($('E_num'),t,S('s05')-.05,{dy:60,sc:.1});rise($('E_sub'),t,S('s05')+.4);
+    words($('E_h1'),t,at('s05','nos créations')-.1,at('s05','vendre'));
+    $('E_ul').style.width=E.io(P(t,at('s05','vendre')+.2,.6))*$('E_vendre').offsetWidth+'px';
+    $('E_ul').style.left=(90+$('E_vendre').offsetLeft)+'px';$('E_ul').style.top=(1000+$('E_vendre').offsetTop+$('E_vendre').offsetHeight+6)+'px';
+    rise($('E_h2'),t,at('s05','pas seulement')-.1)}
+  // F
+  if(scene('F',S('s06')-.15,S('s07')-.1,t)){words($('F_h'),t,S('s06')-.1,at('s06','Une seule')+.2);
+    document.querySelectorAll('.fc').forEach((c,i)=>{const p=E.out(P(t,S('s06')+.35+i*.16,.7));c.style.opacity=p;c.style.transform=`translateX(${(1-p)*260}px)`})}
+  // G
+  if(scene('G',S('s07')-.15,S('s08')-.15,t)){rise($('G_lb'),t,S('s07')-.1);rise($('G_h'),t,S('s07'),{sc:.06});rise($('G_sub'),t,S('s07')+.3);
+    const tL=at('s07','Logo')-.15;rise($('G_logo'),t,tL,{dy:60});draw([$('G_c'),$('G_s')],t,tL+.2,1.1,.3);$('G_t').style.opacity=P(t,tL+1,.5);
+    const tC=at('s07','charte')-.15;rise($('G_pal'),t,tC,{dy:60});document.querySelectorAll('#G_pal .sw').forEach((s,i)=>pop(s,t,tC+.2+i*.1));
+    const tE=at('s07','emballages')-.15;rise($('G_pack'),t,tE,{dy:60});draw([...$('G_pack').querySelectorAll('[pathLength]')],t,tE+.2,1,.25);
+    rise($('G_typo'),t,at('s07','image de marque')-.15,{dy:60});
+    rise($('G_cap'),t,at('s07','Nous vous')-.1)}
+  // H
+  if(scene('H',S('s08')-.15,S('s10')-.15,t)){rise($('H_lb'),t,S('s08')-.1);rise($('H_h'),t,S('s08'));
+    const sw=S('s09')-.35;const ph=1-E.io(P(t,sw,.4));
+    const pp=rise($('H_phone'),t,S('s08')+.1,{dy:80});$('H_phone').style.opacity=pp*ph;
+    document.querySelectorAll('.hn').forEach(n=>{const t0=at('s08',n.dataset.k)-.1;const p=E.out(P(t,t0,.5));const sc=1+.08*Math.sin(Math.PI*clamp((t-t0)/.6));
+      n.style.opacity=(.25+.75*E.out(P(t,S('s08')+.2,.5))*(p>0?1:.35))*ph*(t<S('s08')+.2?0:1);n.style.transform=`translateX(${(1-E.out(P(t,S('s08')+.2,.6)))*40}px) scale(${sc})`;
+      const ic=n.querySelector('.hi');ic.style.background=`rgba(212,175,55,${p})`;ic.style.color=p>.5?'#111':'#D4AF37'});
+    const tn=at('s08','Nous les')-.1;document.querySelectorAll('.hp').forEach((h,i)=>{const p=pop(h,t,tn+i*.22,.5);h.style.opacity=clamp(p*2.2)});
+    rise($('H_cap'),t,at('s08','et nous les animons')-.1);$('H_cap').style.opacity*=ph;
+    $('H_btn').style.background=t>at('s08','chaque')?'#2a2a2a':'#D4AF37';$('H_btn').style.color=t>at('s08','chaque')?'#F3F0E8':'#111';$('H_btn').textContent=t>at('s08','chaque')?'Abonné ✓':'Suivre';
+    document.querySelectorAll('.ho').forEach((o,i)=>{const p=E.out(P(t,S('s09')-.25+i*.22,.7));const tk=at('s09',o.dataset.k)-.1;const hl=Math.sin(Math.PI*clamp((t-tk)/.7));o.style.opacity=p;o.style.transform=`translateY(${(1-p)*90-hl*18}px) scale(${1+hl*.04})`});
+    rise($('H_note'),t,EN('s09')-.3)}
+  // I
+  if(scene('I',S('s10')-.15,S('s11')-.15,t)){rise($('I_lb'),t,S('s10')-.1);rise($('I_h'),t,S('s10'));
+    const t1=at('s10','Visuels')-.1,t2=at('s10','carrousels')-.1,t3=at('s10','vidéos')-.1,t4=at('s10','textes')-.1;
+    rise($('I_t1'),t,t1,{dy:60});$('I_sun').style.transform=`translateY(${(1-E.out(P(t,t1+.2,1.4)))*120}px)`;
+    rise($('I_t2'),t,t2,{dy:60});const cp=t-t2-.5;const slide=cp<0?0:Math.min(2,Math.floor(cp/1)+E.io(clamp((cp%1)/.45)));$('I_strip').style.transform=`translateX(${-Math.min(2,slide)*387}px)`;
+    document.querySelectorAll('#I_dots i').forEach((d,i)=>d.style.background=Math.round(Math.min(2,slide))===i?'#D4AF37':'#555');
+    rise($('I_t3'),t,t3,{dy:60});$('I_prog').style.width=(clamp((t-t3-.3)/4)*100)+'%';
+    rise($('I_t4'),t,t4,{dy:60});document.querySelectorAll('#I_lines .tl').forEach((l,i)=>l.style.width=E.out(P(t,t4+.3+i*.18,.5))*l.dataset.w+'px');
+    pop($('I_o1'),t,at('s10','Nous créons')-.1,.7);pop($('I_o2'),t,at('s10','ou nous')-.1,.7)}
+  // J
+  if(scene('J',S('s11')-.15,S('s12')-.15,t)){rise($('J_lb'),t,S('s11')-.1);words($('J_h'),t,S('s11')-.05,at('s11','intelligence')+.2);
+    const tc=at('s11','CLAIR')-.35;rise($('J_ml'),t,tc-.3,{dy:20});
+    document.querySelectorAll('#J_clair .cl').forEach((c,i)=>{const p=E.out(P(t,tc+i*.1,.7));c.style.opacity=p;c.style.transform=`translateY(${(1-p)*-70}px)`;c.style.filter=`blur(${(1-p)*10}px)`});
+    rise($('J_box'),t,tc+.2,{dy:50});const txt="Rédige 3 publications Facebook pour lancer ma nouvelle gamme de beurre de karité, ton chaleureux, avec un appel à l'action.";
+    const n=Math.floor(clamp((t-tc-.6)/2.8)*txt.length);$('J_type').innerHTML=txt.slice(0,n)+`<span style="color:#D4AF37;opacity:${Math.floor(t*2.5)%2?1:0}">|</span>`;
+    pop($('J_c1'),t,at('s11','créer plus vite')-.1,.6);pop($('J_c2'),t,at('s11','gagner')-.1,.6);
+    $('J_hand').setAttribute('transform',`rotate(${clamp(t-at('s11','gagner'),0,9)*120} 32 32)`)}
+  // K
+  if(scene('K',S('s12')-.15,S('s13')-.15,t)){rise($('K_lb'),t,S('s12')-.1);words($('K_h'),t,S('s12')-.05,at('s12','simple')+.1);
+    const ks=[...document.querySelectorAll('.ks')];const t0=at('s12',ks[0].dataset.k);const tl=at('s12','Livraison');
+    $('K_line').style.height=E.io(P(t,t0,tl-t0+.2))*700+'px';
+    ks.forEach(s=>{const ts=at('s12',s.dataset.k)-.12;rise(s,t,ts,{dy:24});const p=E.out(P(t,ts+.1,.4));const c=s.querySelector('.kc');
+      c.style.background=p>.5?'#D4AF37':'#111';c.style.color=p>.5?'#111':'#D4AF37';c.style.transform=`scale(${1+.15*Math.sin(Math.PI*p)})`})}
+  // L
+  if(scene('L',S('s13')-.15,S('s14')-.15,t)){rise($('L_lb'),t,S('s13')-.1);words($('L_h'),t,S('s13')-.05,S('s13')+.6);
+    document.querySelectorAll('.lr').forEach((r,i)=>{const ts=r.dataset.k?at('s13',r.dataset.k)-.15:EN('s13')-.2;rise(r,t,ts,{dy:30});
+      draw([r.querySelector('.lc')],t,ts+.05,.6);draw([r.querySelector('.lk')],t,ts+.45,.35)})}
+  // M
+  if(scene('M',S('s14')-.15,S('s15')-.15,t)){rise($('M_lb'),t,S('s14')-.1);words($('M_h'),t,S('s14')-.05,EN('s14')-.3);
+    document.querySelectorAll('.mn').forEach((m,i)=>rise(m,t,S('s14')+.5+i*.2,{dy:40,sc:.05}));rise($('M_you'),t,EN('s14')+1.2)}
+  // N
+  if(scene('N',S('s15')-.15,S('s16')-.15,t)){words($('N_h'),t,S('s15')-.05,at('s15','briller')+.05);{const b=$('N_b');$('N_fl').style.left=(60+b.offsetLeft+b.offsetWidth-20)+'px';$('N_fl').style.top=(330+b.offsetTop+30)+'px'}flare($('N_fl'),t,at('s15','briller')+.25,{d:1.6,s:.7});
+    pop($('N_b1'),t,at('s15','Le premier')-.1,.7);pop($('N_b2'),t,at('s15','devis')-.1,.7);rise($('N_card'),t,at('s15','parlons')-.1,{dy:90})}
+  // O
+  if(scene('O',S('s16')-.2,T._total+1,t)){const t0=S('s16')-.15;const pm=E.out(P(t,t0,1.1));
+    $('O_mono').style.opacity=pm;$('O_mono').style.transform=`scale(${1.12-.12*pm})`;$('O_mono').style.filter=`blur(${(1-pm)*12}px)`;$('O_glow').style.opacity=pm;
+    flare($('O_fl'),t,t0+.5,{d:1.8,s:1});
+    const pw=E.io(P(t,t0+.5,1));$('O_word').style.clipPath=`inset(0 ${(1-pw)*50}% 0 ${(1-pw)*50}%)`;$('O_word').style.opacity=clamp(pw*3);
+    rise($('O_tag'),t,at('s16','Créer')-.1,{dy:20});rise($('O_ct'),t,EN('s16')+.2,{dy:20})}
+  $('black').style.opacity=Math.max(1-E.out(P(t,0,.6)),E.io(P(t,T._total-.9,.9)));
+};
+const FL=['400 20px Gelasio','500 20px Gelasio','600 20px Gelasio','italic 400 20px Gelasio','italic 500 20px Gelasio','300 20px Lato','400 20px Lato','700 20px Lato','900 20px Lato'].map(f=>document.fonts.load(f,'Aé'));
+window.ready=Promise.all([...FL,document.fonts.ready,...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r}))]).then(()=>{['Gelasio','Lato'].forEach(()=>0);return true});
+if(!navigator.webdriver){let t0=performance.now();const loop=()=>{const t=((performance.now()-t0)/1000)%T._total;render(t);requestAnimationFrame(loop)};window.ready.then(loop)}
+</script>
+</body>
+</html>
