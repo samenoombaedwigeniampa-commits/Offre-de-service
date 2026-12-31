@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les Pépites du Dressing</title>
+<meta name="claude:search" content="Boutique en ligne d'une friperie pour femmes, Les Pépites du Dressing. Au défilement, les tenues défilent comme sur un podium devant des mots géants et leurs détails s'ouvrent en pastilles ; on parcourt ensuite les robes, combinaisons et ensembles, on filtre, et on prépare sa commande. Bordeaux, or et couleurs vives. Seconde main, vintage, thrift shop, lookbook.">
+<meta name="description" content="Robes, combinaisons et ensembles de friperie. Le chic à petit prix.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="images/lpd.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="intro" aria-hidden="true"><svg viewBox="0 0 300 300"><circle pathLength="1" cx="150" cy="150" r="140"/><path class="gemme" d="M132 226h36l12 15-30 32-30-32zM120 241h60M132 226l8 15 10 32 10-32 8-15M140 241l10-15 10 15"/></svg><img src="images/lpd.png" alt=""></div>
+
+<header>
+  <a class="logo" href="#accueil"><img src="images/lpd.png" alt="Les Pépites du Dressing, accueil" width="500" height="200"></a>
+  <nav><a href="#dressing">Le dressing</a><a href="#commander">Commander</a></nav>
+  <button id="ouvrirPanier" type="button">Panier <b id="nb">0</b></button>
+</header>
+
+<main>
+<section id="accueil" class="piste">
+  <div class="scene">
+    <div id="mots" aria-hidden="true"></div>
+    <div id="objets" aria-hidden="true"></div>
+    <div id="vedettes"></div>
+    <svg id="fils" aria-hidden="true"></svg>
+    <div id="panneaux">
+      <div class="panneau hero">
+        <div class="dit"><h1>Le chic à petit prix, une pépite à la fois.</h1>
+        <p>Robes, combinaisons et ensembles de friperie. Une pièce te plaît ? Saute dessus.</p>
+        <a class="btn" href="#dressing">Voir le dressing</a></div>
+        <span class="defile">Fais défiler</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="commander" class="couture">
+  <div class="toile">
+    <canvas id="points" aria-hidden="true"></canvas>
+    <div id="etapes">
+      <article><h2>Fouille</h2><p>Parcours le dressing, filtre par style ou par couleur, ouvre une pièce pour voir ses détails.</p></article>
+      <article><h2>Craque</h2><p>Mets-la dans ton panier avant quelqu'un d'autre. Ta commande est déjà écrite, il reste à l'envoyer.</p></article>
+      <article><h2>Porte</h2><p>On confirme ensemble la taille, le prix et la remise. Le reste, c'est ton style.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="dressing">
+  <div class="tete"><h2>Le dressing</h2><p id="compte" aria-live="polite"></p></div>
+  <div class="filtres">
+    <div id="types" role="group" aria-label="Type de vêtement"></div>
+    <label for="couleur">Couleur <select id="couleur"></select></label>
+    <label for="taille" id="lTaille">Taille <select id="taille"></select></label>
+    <label for="tri" id="lTri">Trier <select id="tri"><option value="">Notre sélection</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option></select></label>
+  </div>
+  <div id="grille"></div>
+</section>
+</main>
+
+<footer>
+  <img src="images/logo.png" alt="Les Pépites du Dressing, le chic à petit prix" loading="lazy">
+  <div><h2>Elle te fait de l'œil&nbsp;? N'attends pas trop.</h2><a class="btn" href="#dressing">Retourner fouiller</a><p id="contact"></p></div>
+</footer>
+
+<dialog id="fiche" aria-labelledby="ficheNom"></dialog>
+<dialog id="panier" aria-labelledby="panierTitre">
+  <div class="haut"><h2 id="panierTitre">Ton panier</h2><button class="x" type="button" data-ferme aria-label="Fermer le panier">Fermer</button></div>
+  <ul id="lignes"></ul>
+  <div id="commande">
+    <p class="total"><span>Total</span><b id="total"></b></p>
+    <label for="nom">Ton prénom<input id="nom" autocomplete="given-name"></label>
+    <label for="quartier">Ton quartier ou ta ville<input id="quartier" autocomplete="address-level2"></label>
+    <a class="btn" id="wa" target="_blank" rel="noopener">Commander sur WhatsApp</a>
+    <button class="btn clair" id="copier" type="button">Copier ma commande</button>
+    <p id="info" role="status"></p>
+  </div>
+</dialog>
+
+<script src="boutique.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
