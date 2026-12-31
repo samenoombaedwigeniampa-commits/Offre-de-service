@@ -2,7 +2,7 @@
    TON FICHIER À TOI : tout ce qui se modifie est ici.
    ───────────────────────────────────────────────────────────── */
 const BOUTIQUE = {
-  whatsapp: "",   // ton numéro avec l'indicatif, sans + ni espaces : le bouton WhatsApp apparaît tout seul
+  whatsapp: "22604821054",   // ton numéro avec l'indicatif, sans + ni espaces : le bouton WhatsApp apparaît tout seul
   ville: "",      // ex. "Ouagadougou"
   instagram: "",  // le lien complet de ta page
   tiktok: "",
