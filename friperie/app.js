@@ -133,10 +133,10 @@ addEventListener("pointermove", e => { px = e.clientX / innerWidth - .5; py = e.
 let lw = 0; addEventListener("resize", () => { if (innerWidth !== lw || Math.abs(cv.clientHeight - chh) > 120) { lw = innerWidth; preparer(); } });
 
 /* ── dressing ── */
-const grille = $("#grille"), TAILLES = ["XS", "S", "M", "L", "XL", "XXL"]; let type = "Tout";
+const grille = $("#grille"), TAILLES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"]; let type = "Tout";
 const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let panier = lire("lpd-panier", []).filter(id => parId(id) && !parId(id).vendue);
-const tailles = t => t.split(" à "); // « L à XL » se retrouve en cherchant L comme XL
+const tailles = t => t.split(/ à |\//); // « L à XL » ou « L/M » se retrouve sous chacune de ses tailles
 const uniq = k => [...new Set(PIECES.map(p => p[k]).filter(Boolean))], options = (l, t) => `<option value="">${t}</option>` + l.map(x => `<option>${esc(x)}</option>`).join("");
 $("#types").innerHTML = ["Tout", ...uniq("type")].map(t => `<button type="button" aria-pressed="${t === type}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
 $("#couleur").innerHTML = options(uniq("couleur"), "Toutes");
