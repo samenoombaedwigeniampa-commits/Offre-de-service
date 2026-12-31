@@ -6,32 +6,33 @@ const BOUTIQUE = {
   ville: "",      // ex. "Ouagadougou"
   instagram: "",  // le lien complet de ta page
   tiktok: "",
+  livraison: "Livraison à la charge de la cliente ou du client, en plus du prix.",
 };
 
 /* Une ligne = une pièce.
    prix  : null tant qu'il n'est pas fixé, sinon un nombre, ex. 7500
-   taille: "" si tu ne l'as pas encore, sinon "S", "M", "L"...
+   taille: "" si tu ne l'as pas encore, sinon "M", "L" ou "L à XL"
    vendue: true  → la photo reste visible avec « Déjà partie »
    photos: la première est la photo principale                       */
 const PIECES = [
-  { id:"tailleur-violet", nom:"Tailleur jupe violet", type:"Ensembles", couleur:"Violet", taille:"", prix:null, detail:"Veste cintrée à trois boutons et jupe crayon taille haute, assorties.", photos:["tailleur-violet-1","tailleur-violet-2"] },
-  { id:"robe-leopard", nom:"Robe bustier léopard", type:"Robes longues", couleur:"Imprimé", taille:"", prix:null, detail:"Bustier froncé, dégradé bleu et rose, longueur jusqu'aux chevilles.", photos:["robe-leopard"] },
-  { id:"robe-carreaux", nom:"Robe à carreaux moutarde", type:"Robes courtes", couleur:"Imprimé", taille:"L", prix:null, detail:"Fond brun, carreaux moutarde, manches trois-quarts et deux poches plaquées.", photos:["robe-carreaux-1","robe-carreaux-2","robe-carreaux-3"] },
-  { id:"robe-camel", nom:"Robe longue camel", type:"Robes longues", couleur:"Beige", taille:"", prix:null, detail:"Taille haute froncée, manches courtes et vraies poches.", photos:["robe-camel"] },
-  { id:"robe-pois", nom:"Robe noire à pois", type:"Robes courtes", couleur:"Imprimé", taille:"L", prix:null, detail:"Pois blancs, encolure ronde, manches retroussées à patte boutonnée.", photos:["robe-pois-1","robe-pois-2","robe-pois-3"] },
-  { id:"combi-beige", nom:"Combinaison beige ceinturée", type:"Combinaisons", couleur:"Beige", taille:"", prix:null, detail:"Sans manches, col V boutonné, ceinture à nouer et jambes larges.", photos:["combi-beige"] },
-  { id:"robe-tartan", nom:"Robe tartan à poches", type:"Robes courtes", couleur:"Imprimé", taille:"", prix:null, detail:"Carreaux bleus, rouges et jaunes, manches trois-quarts, grandes poches devant.", photos:["robe-tartan-1","robe-tartan-2"] },
-  { id:"robe-dentelle-fleurs", nom:"Robe fleurie épaules nues", type:"Robes courtes", couleur:"Imprimé", taille:"", prix:null, detail:"Encolure élastiquée, bordures de dentelle blanche.", photos:["robe-dentelle-fleurs"] },
-  { id:"robe-marine-boutonnee", nom:"Robe bleue boutonnée", type:"Robes courtes", couleur:"Bleu", taille:"", prix:null, detail:"Boutons sur toute la longueur, manches courtes, coupe droite.", photos:["robe-marine-boutonnee"] },
-  { id:"robe-bouton-dore", nom:"Robe noire à bouton doré", type:"Robes courtes", couleur:"Noir", taille:"", prix:null, detail:"Coupe ajustée, gros bouton doré à l'encolure, rappel sur les manches.", photos:["robe-bouton-dore"] },
-  { id:"robe-blanche-ajouree", nom:"Robe blanche ajourée", type:"Robes courtes", couleur:"Blanc", taille:"", prix:null, detail:"Sans manches, tissu ajouré, liens à nouer sur les côtés.", photos:["robe-blanche-ajouree"] },
-  { id:"combi-noire-cintree", nom:"Combinaison noire cintrée", type:"Combinaisons", couleur:"Noir", taille:"", prix:null, detail:"Col chemise, boutons bijoux, taille marquée et jambes droites.", photos:["combi-noire-cintree"] },
-  { id:"robe-marine-drapee", nom:"Robe marine portefeuille", type:"Robes courtes", couleur:"Bleu", taille:"", prix:null, detail:"Taille élastiquée, jupe croisée arrondie, manches courtes.", photos:["robe-marine-drapee"] },
-  { id:"robe-dos-nu", nom:"Robe longue dos nu", type:"Robes longues", couleur:"Noir", taille:"", prix:null, detail:"Bretelles fines réglables, grand nœud dans le dos, jupe fluide.", photos:["robe-dos-nu"] },
-  { id:"robe-dentelle-noire", nom:"Robe noire en dentelle", type:"Robes courtes", couleur:"Noir", taille:"", prix:null, detail:"Dentelle sur toute la robe, fermeture éclair apparente dans le dos.", photos:["robe-dentelle-noire"] },
-  { id:"robe-chemise-noire", nom:"Robe chemise longue noire", type:"Robes longues", couleur:"Noir", taille:"", prix:null, detail:"Col chemise, petits boutons blancs, coupe ample.", photos:["robe-chemise-noire"] },
-  { id:"robe-epaules-brodees", nom:"Robe noire épaules brodées", type:"Robes courtes", couleur:"Noir", taille:"", prix:null, detail:"Coupe droite, broderie en relief sur les épaules.", photos:["robe-epaules-brodees"] },
-  { id:"combi-noire-elastique", nom:"Combinaison noire taille élastique", type:"Combinaisons", couleur:"Noir", taille:"", prix:null, detail:"Col chemise, boutons devant, jambes larges.", photos:["combi-noire-elastique"] },
+  { id:"tailleur-violet", nom:"Tailleur jupe violet", type:"Ensembles", couleur:"Violet", taille:"L à XL", prix:2000, detail:"Veste cintrée à trois boutons et jupe crayon taille haute, assorties.", photos:["tailleur-violet-1","tailleur-violet-2"] },
+  { id:"robe-leopard", nom:"Robe bustier léopard", type:"Robes longues", couleur:"Imprimé", taille:"L à XL", prix:2000, detail:"Bustier froncé, dégradé bleu et rose, longueur jusqu'aux chevilles.", photos:["robe-leopard"] },
+  { id:"robe-carreaux", nom:"Robe à carreaux moutarde", type:"Robes courtes", couleur:"Imprimé", taille:"L", prix:2000, detail:"Fond brun, carreaux moutarde, manches trois-quarts et deux poches plaquées.", photos:["robe-carreaux-1","robe-carreaux-2","robe-carreaux-3"] },
+  { id:"robe-camel", nom:"Robe longue camel", type:"Robes longues", couleur:"Beige", taille:"L à XL", prix:2000, detail:"Taille haute froncée, manches courtes et vraies poches.", photos:["robe-camel"] },
+  { id:"robe-pois", nom:"Robe noire à pois", type:"Robes courtes", couleur:"Imprimé", taille:"L", prix:2000, detail:"Pois blancs, encolure ronde, manches retroussées à patte boutonnée.", photos:["robe-pois-1","robe-pois-2","robe-pois-3"] },
+  { id:"combi-beige", nom:"Combinaison beige ceinturée", type:"Combinaisons", couleur:"Beige", taille:"L à XL", prix:2000, detail:"Sans manches, col V boutonné, ceinture à nouer et jambes larges.", photos:["combi-beige"] },
+  { id:"robe-tartan", nom:"Robe tartan à poches", type:"Robes courtes", couleur:"Imprimé", taille:"L à XL", prix:2000, detail:"Carreaux bleus, rouges et jaunes, manches trois-quarts, grandes poches devant.", photos:["robe-tartan-1","robe-tartan-2"] },
+  { id:"robe-dentelle-fleurs", nom:"Robe fleurie épaules nues", type:"Robes courtes", couleur:"Imprimé", taille:"L à XL", prix:2000, detail:"Encolure élastiquée, bordures de dentelle blanche.", photos:["robe-dentelle-fleurs"] },
+  { id:"robe-marine-boutonnee", nom:"Robe bleue boutonnée", type:"Robes courtes", couleur:"Bleu", taille:"L à XL", prix:2000, detail:"Boutons sur toute la longueur, manches courtes, coupe droite.", photos:["robe-marine-boutonnee"] },
+  { id:"robe-bouton-dore", nom:"Robe noire à bouton doré", type:"Robes courtes", couleur:"Noir", taille:"L à XL", prix:2000, detail:"Coupe ajustée, gros bouton doré à l'encolure, rappel sur les manches.", photos:["robe-bouton-dore"] },
+  { id:"robe-blanche-ajouree", nom:"Robe blanche ajourée", type:"Robes courtes", couleur:"Blanc", taille:"L à XL", prix:2000, detail:"Sans manches, tissu ajouré, liens à nouer sur les côtés.", photos:["robe-blanche-ajouree"] },
+  { id:"combi-noire-cintree", nom:"Combinaison noire cintrée", type:"Combinaisons", couleur:"Noir", taille:"L à XL", prix:2000, detail:"Col chemise, boutons bijoux, taille marquée et jambes droites.", photos:["combi-noire-cintree"] },
+  { id:"robe-marine-drapee", nom:"Robe marine portefeuille", type:"Robes courtes", couleur:"Bleu", taille:"L à XL", prix:2000, detail:"Taille élastiquée, jupe croisée arrondie, manches courtes.", photos:["robe-marine-drapee"] },
+  { id:"robe-dos-nu", nom:"Robe longue dos nu", type:"Robes longues", couleur:"Noir", taille:"L à XL", prix:2000, detail:"Bretelles fines réglables, grand nœud dans le dos, jupe fluide.", photos:["robe-dos-nu"] },
+  { id:"robe-dentelle-noire", nom:"Robe noire en dentelle", type:"Robes courtes", couleur:"Noir", taille:"L à XL", prix:2000, detail:"Dentelle sur toute la robe, fermeture éclair apparente dans le dos.", photos:["robe-dentelle-noire"] },
+  { id:"robe-chemise-noire", nom:"Robe chemise longue noire", type:"Robes longues", couleur:"Noir", taille:"L à XL", prix:2000, detail:"Col chemise, petits boutons blancs, coupe ample.", photos:["robe-chemise-noire"] },
+  { id:"robe-epaules-brodees", nom:"Robe noire épaules brodées", type:"Robes courtes", couleur:"Noir", taille:"L à XL", prix:2000, detail:"Coupe droite, broderie en relief sur les épaules.", photos:["robe-epaules-brodees"] },
+  { id:"combi-noire-elastique", nom:"Combinaison noire taille élastique", type:"Combinaisons", couleur:"Noir", taille:"L à XL", prix:2000, detail:"Col chemise, boutons devant, jambes larges.", photos:["combi-noire-elastique"] },
 ];
 
 /* Le défilé d'accueil. details : [nom, x, y] où x et y sont le point visé sur l'image (0 à 1). */

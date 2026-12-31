@@ -136,14 +136,15 @@ let lw = 0; addEventListener("resize", () => { if (innerWidth !== lw || Math.abs
 const grille = $("#grille"), TAILLES = ["XS", "S", "M", "L", "XL", "XXL"]; let type = "Tout";
 const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let panier = lire("lpd-panier", []).filter(id => parId(id) && !parId(id).vendue);
+const tailles = t => t.split(" à "); // « L à XL » se retrouve en cherchant L comme XL
 const uniq = k => [...new Set(PIECES.map(p => p[k]).filter(Boolean))], options = (l, t) => `<option value="">${t}</option>` + l.map(x => `<option>${esc(x)}</option>`).join("");
 $("#types").innerHTML = ["Tout", ...uniq("type")].map(t => `<button type="button" aria-pressed="${t === type}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
 $("#couleur").innerHTML = options(uniq("couleur"), "Toutes");
-$("#taille").innerHTML = options(uniq("taille").sort((a, b) => TAILLES.indexOf(a) - TAILLES.indexOf(b)), "Toutes");
-$("#lTaille").hidden = uniq("taille").length < 2; $("#lTri").hidden = PIECES.filter(p => p.prix).length < 2; // apparaissent dès que tu remplis boutique.js
+$("#taille").innerHTML = options([...new Set(uniq("taille").flatMap(tailles))].sort((a, b) => TAILLES.indexOf(a) - TAILLES.indexOf(b)), "Toutes");
+$("#lTaille").hidden = $("#taille").options.length < 3; $("#lTri").hidden = uniq("prix").length < 2; // apparaissent dès que tu remplis boutique.js
 function ranger() {
   const t = $("#taille").value, c = $("#couleur").value, tri = $("#tri").value;
-  const L = PIECES.filter(p => (type === "Tout" || p.type === type) && (!t || p.taille === t) && (!c || p.couleur === c));
+  const L = PIECES.filter(p => (type === "Tout" || p.type === type) && (!t || tailles(p.taille).includes(t)) && (!c || p.couleur === c));
   if (tri) L.sort((a, b) => ((a.prix ?? 1e9) - (b.prix ?? 1e9)) * (tri === "asc" ? 1 : -1));
   const n = L.filter(p => !p.vendue).length; $("#compte").textContent = `${n} pièce${n > 1 ? "s" : ""} à saisir`;
   grille.innerHTML = L.map(p => `<button type="button" class="piece${p.vendue ? " partie" : ""}" data-id="${esc(p.id)}"><span class="cadre">${visuel(p)}${p.photos[1] ? `<img src="${esc(url(p.photos[1]))}" alt="" loading="lazy">` : ""}${p.taille ? `<span class="taille">Taille ${esc(p.taille)}</span>` : ""}${p.vendue ? '<span class="tampon">Déjà partie</span>' : ""}</span><span class="txt">${esc(p.nom)}${p.prix ? `<i>${F(p.prix)}</i>` : ""}</span></button>`).join("") || `<p class="vide">Rien ici pour l'instant. Essaie un autre style ou une autre couleur.</p>`;
@@ -156,7 +157,7 @@ grille.onclick = e => { const b = e.target.closest(".piece"); if (b) ouvrir(parI
 const fiche = $("#fiche"), tiroir = $("#panier");
 function ouvrir(p) {
   const deja = panier.includes(p.id), manque = [!p.prix && "le prix", !p.taille && "la taille"].filter(Boolean).join(" et ");
-  fiche.innerHTML = `<div class="fcorps"><div class="vue"><img src="${esc(url(p.photos[0]))}" alt="${esc(p.nom)}">${p.photos[1] ? `<div class="minis">${p.photos.map((f, i) => `<button type="button" aria-pressed="${!i}" aria-label="Photo ${i + 1}" data-f="${esc(url(f))}"><img src="${esc(url(f))}" alt=""></button>`).join("")}</div>` : ""}</div><div class="infos"><button class="x" type="button" data-ferme>Fermer</button><h2 id="ficheNom">${esc(p.nom)}</h2>${p.prix ? `<p class="prix">${F(p.prix)} CFA</p>` : ""}<p>${esc(p.detail)}</p><dl>${p.taille ? `<dt>Taille</dt><dd>${esc(p.taille)}</dd>` : ""}<dt>Couleur</dt><dd>${esc(p.couleur)}</dd></dl>${manque ? `<p>On te confirme ${manque} dès que tu nous écris.</p>` : ""}<button class="btn" id="prendre" type="button" ${p.vendue || deja ? "disabled" : ""}>${p.vendue ? "Déjà partie" : deja ? "Déjà dans ton panier" : "Je craque"}</button></div></div>`;
+  fiche.innerHTML = `<div class="fcorps"><div class="vue"><img src="${esc(url(p.photos[0]))}" alt="${esc(p.nom)}">${p.photos[1] ? `<div class="minis">${p.photos.map((f, i) => `<button type="button" aria-pressed="${!i}" aria-label="Photo ${i + 1}" data-f="${esc(url(f))}"><img src="${esc(url(f))}" alt=""></button>`).join("")}</div>` : ""}</div><div class="infos"><button class="x" type="button" data-ferme>Fermer</button><h2 id="ficheNom">${esc(p.nom)}</h2>${p.prix ? `<p class="prix">${F(p.prix)} CFA</p>` : ""}<p>${esc(p.detail)}</p><dl>${p.taille ? `<dt>Taille</dt><dd>${esc(p.taille)}</dd>` : ""}<dt>Couleur</dt><dd>${esc(p.couleur)}</dd></dl>${manque ? `<p>On te confirme ${manque} dès que tu nous écris.</p>` : ""}<p>${esc(BOUTIQUE.livraison)}</p><button class="btn" id="prendre" type="button" ${p.vendue || deja ? "disabled" : ""}>${p.vendue ? "Déjà partie" : deja ? "Déjà dans ton panier" : "Je craque"}</button></div></div>`;
   const grande = fiche.querySelector(".vue>img");
   fiche.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { grande.src = b.dataset.f; fiche.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b)); if (!calme) grande.animate([{ clipPath: "circle(0 at 50% 100%)" }, { clipPath: "circle(150% at 50% 100%)" }], { duration: 500, easing: "ease-out" }); });
   fiche.showModal(); fiche.scrollTop = 0;
@@ -170,7 +171,7 @@ function voler(d, r) {
 }
 const somme = () => F(panier.reduce((a, id) => a + parId(id).prix, 0)) + " CFA";
 const message = () => { const L = panier.map(parId), n = $("#nom").value.trim(), q = $("#quartier").value.trim();
-  return `Bonjour${n ? ", c'est " + n : ""} ! Je voudrais commander :\n${L.map(p => `• ${p.nom}${p.taille ? ` (taille ${p.taille})` : ""}${p.prix ? " : " + F(p.prix) : ""}`).join("\n")}\n${L.every(p => p.prix) ? "Total : " + somme() : "Peux-tu me confirmer les prix et les tailles ?"}${q ? "\nQuartier / ville : " + q : ""}`; };
+  return `Bonjour${n ? ", c'est " + n : ""} ! Je voudrais commander :\n${L.map(p => `• ${p.nom}${p.taille ? ` (taille ${p.taille})` : ""}${p.prix ? " : " + F(p.prix) : ""}`).join("\n")}\n${L.every(p => p.prix) ? "Total : " + somme() + " (hors livraison)" : "Peux-tu me confirmer les prix et les tailles ?"}${q ? "\nQuartier / ville : " + q : ""}`; };
 const majLien = () => { if (BOUTIQUE.whatsapp) $("#wa").href = `https://wa.me/${BOUTIQUE.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(message())}`; };
 function majPanier() {
   garder("lpd-panier", panier); $("#nb").textContent = panier.length; $("#ouvrirPanier").setAttribute("aria-label", `Panier, ${panier.length} pièce${panier.length > 1 ? "s" : ""}`);
@@ -188,6 +189,8 @@ $("#copier").onclick = async () => { try { await navigator.clipboard.writeText(m
 const infos = [BOUTIQUE.ville && esc(BOUTIQUE.ville), BOUTIQUE.whatsapp && `<a href="https://wa.me/${BOUTIQUE.whatsapp.replace(/\D/g, "")}">WhatsApp</a>`, BOUTIQUE.instagram && `<a href="${esc(BOUTIQUE.instagram)}">Instagram</a>`, BOUTIQUE.tiktok && `<a href="${esc(BOUTIQUE.tiktok)}">TikTok</a>`].filter(Boolean);
 $("#contact").innerHTML = infos.join(", ");
 
+if (uniq("prix").length === 1 && PIECES.every(p => p.prix)) $("#unique").textContent = `, tout à ${F(PIECES[0].prix)} CFA`;
+$$(".livraison").forEach(e => e.textContent = BOUTIQUE.livraison);
 ranger(); majPanier(); lw = innerWidth; preparer(); requestAnimationFrame(boucle);
 document.fonts?.load('900 40px Figtree').then(preparer).catch(() => {});
 }

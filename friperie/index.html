@@ -29,7 +29,7 @@
     <div id="panneaux">
       <div class="panneau hero">
         <div class="dit"><h1>Le chic à petit prix, une pépite à la fois.</h1>
-        <p>Robes, combinaisons et ensembles de friperie. Une pièce te plaît ? Saute dessus.</p>
+        <p>Robes, combinaisons et ensembles de friperie<span id="unique"></span>. Une pièce te plaît ? Saute dessus.</p>
         <a class="btn" href="#dressing">Voir le dressing</a></div>
         <span class="defile">Fais défiler</span>
       </div>
@@ -43,7 +43,7 @@
     <div id="etapes">
       <article><h2>Fouille</h2><p>Parcours le dressing, filtre par style ou par couleur, ouvre une pièce pour voir ses détails.</p></article>
       <article><h2>Craque</h2><p>Mets-la dans ton panier avant quelqu'un d'autre. Ta commande est déjà écrite, il reste à l'envoyer.</p></article>
-      <article><h2>Porte</h2><p>On confirme ensemble la taille, le prix et la remise. Le reste, c'est ton style.</p></article>
+      <article><h2>Porte</h2><p>On confirme ensemble la taille, le paiement et la livraison, qui est à tes frais. Le reste, c'est ton style.</p></article>
     </div>
   </div>
 </section>
@@ -62,7 +62,7 @@
 
 <footer>
   <img src="images/logo.png" alt="Les Pépites du Dressing, le chic à petit prix" loading="lazy">
-  <div><h2>Elle te fait de l'œil&nbsp;? N'attends pas trop.</h2><a class="btn" href="#dressing">Retourner fouiller</a><p id="contact"></p></div>
+  <div><h2>Elle te fait de l'œil&nbsp;? N'attends pas trop.</h2><a class="btn" href="#dressing">Retourner fouiller</a><p class="livraison"></p><p id="contact"></p></div>
 </footer>
 
 <dialog id="fiche" aria-labelledby="ficheNom"></dialog>
@@ -71,6 +71,7 @@
   <ul id="lignes"></ul>
   <div id="commande">
     <p class="total"><span>Total</span><b id="total"></b></p>
+    <p class="livraison"></p>
     <label for="nom">Ton prénom<input id="nom" autocomplete="given-name"></label>
     <label for="quartier">Ton quartier ou ta ville<input id="quartier" autocomplete="address-level2"></label>
     <a class="btn" id="wa" target="_blank" rel="noopener">Commander sur WhatsApp</a>
