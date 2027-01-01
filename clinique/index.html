@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ma Clinique, le site</title>
+<meta name="claude:search" content="Site vitrine animé de Ma Clinique, un logiciel de suivi des patients pour cliniques. Au fil du défilement, des cahiers éparpillés se rassemblent en une fiche numérotée, trois espaces s’ouvrent (maternité, gynéco, généraliste), trois postes se synchronisent, une grossesse se dessine visite par visite et un rappel arrive sur un téléphone. Fond noir et blanc, accents or.">
+<meta name="description" content="Maternité, gynécologie et médecine générale : les fiches et les rendez-vous au même endroit.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Gelasio:wght@600;700&display=swap">
+<style>
+:root{--n:#111;--or:#D4AF37;--orf:#B08D2E;--g:#5c5c5c;--e:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--n);color:#fff;color-scheme:dark;font:18px/1.5 Calibri,Carlito,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:Georgia,Gelasio,serif;font-weight:700;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.6vw,72px)}h2{font-size:clamp(32px,4.4vw,56px)}p{margin:0;max-width:34em}
+.w{max-width:1200px;margin:auto;padding-inline:clamp(18px,4vw,48px);width:100%}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:10px 22px;border-radius:4px;background:var(--or);color:var(--n);font-weight:700;text-decoration:none;transition:transform .25s var(--e)}.btn:hover{transform:translateY(-3px)}
+:focus-visible{outline:3px solid var(--or);outline-offset:4px}
+.haut{position:fixed;inset:0 0 auto;z-index:9;background:var(--n)}.haut .w{display:flex;align-items:center;gap:26px;height:66px}
+.haut b{font:700 21px Georgia,Gelasio,serif;color:var(--or);margin-right:auto}.haut a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}.haut a:hover{color:var(--or)}.haut .btn{min-height:44px;padding:6px 16px}
+#av{position:absolute;bottom:0;left:0;height:2px;width:100%;background:var(--or);transform:scaleX(0);transform-origin:0 0}
+/* mots qui montent un par un */
+.js .m{display:inline-block;opacity:0;transform:translateY(.55em);transition:opacity .6s,transform .8s var(--e);transition-delay:calc(var(--i)*75ms)}.js .vu .m{opacity:1;transform:none}
+.js .ap{opacity:0;transform:translateY(24px);transition:opacity .7s .45s,transform .9s .45s var(--e)}.js .vu .ap{opacity:1;transform:none}
+/* accueil */
+#top{min-height:100svh;display:grid;align-items:center;padding:96px 0 50px}
+#top .w{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(30px,5vw,80px);align-items:center}
+#top p{font-size:21px;color:#ccc;margin:24px 0 30px}
+.fiche{background:#fff;color:var(--n);padding:clamp(18px,2.4vw,30px);width:100%}
+.tape{border:1px solid #888;padding:10px 14px;min-height:50px;font-size:20px;font-variant-numeric:tabular-nums}.tape::after{content:"";display:inline-block;width:2px;height:1.1em;background:var(--orf);vertical-align:-.18em;margin-left:2px;animation:cur 1s steps(1) infinite}@keyframes cur{50%{opacity:0}}
+.fiche h3{font:700 27px/1.1 Georgia,Gelasio,serif;margin:20px 0 2px}.fiche small{color:var(--g);font-size:16px}
+.al{background:#a3171d;color:#fff;font-weight:700;padding:8px 12px;margin:14px 0}
+.lg{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #ddd;padding:10px 0}.lg span{color:var(--g)}.lg b{text-align:right}
+#hf>*{transition:opacity .45s,transform .7s var(--e);transition-delay:calc(var(--i,0)*110ms)}#hf.off>*:not(.tape){opacity:0;transform:translateX(36px);transition-duration:.15s;transition-delay:0s}
+/* scènes épinglées */
+.sc{position:relative}.js .sc{height:var(--h)}.col{position:sticky;top:0;min-height:100svh;overflow:hidden;display:grid;align-items:center;padding:86px 0 40px}
+/* cahiers */
+#pap .leg{z-index:2;padding-bottom:26px}#pap .col{align-content:center;grid-template-rows:auto minmax(0,1fr);height:100svh}
+.leg{display:grid;text-align:center;justify-items:center}.leg h2{grid-area:1/1}.js .leg h2{opacity:0}
+.raye{position:relative;display:inline-block}.raye::after{content:"";position:absolute;left:-2%;top:54%;height:5px;width:104%;background:var(--or);transform:scaleX(var(--r,1));transform-origin:0 0}
+.tas{position:relative;height:100%;width:100%}
+.f{position:absolute;left:50%;top:50%;width:clamp(120px,14vw,190px);aspect-ratio:.74;margin:calc(clamp(120px,14vw,190px)*-.67) 0 0 calc(clamp(120px,14vw,190px)*-.5);background:#f4f1e8 repeating-linear-gradient(#0000 0 17px,#c9c5b8 17px 18px);border:1px solid #bdb9ac;will-change:transform}
+.f::before{content:"";position:absolute;inset:0 auto 0 16%;border-left:1px solid #cf8a8a}.f i{position:absolute;left:24%;height:5px;background:#55534d;border-radius:3px}
+#une{position:absolute;left:50%;top:50%;width:min(390px,86vw);transform:translate(-50%,-50%)}#une b.n{font:700 clamp(34px,8vw,46px) Georgia,Gelasio,serif;display:block}
+/* fiche qui s'assemble */
+.cl{background:#fff;color:var(--n);color-scheme:light}.cl p{color:var(--g)}
+.duo{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(28px,6vw,90px);align-items:center}
+.duo p{margin-top:18px;font-size:20px}
+.gr{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--n);border-left:1px solid #ddd}
+.gr div{padding:clamp(12px,1.7vw,22px);border:solid #ddd;border-width:0 1px 1px 0;position:relative}.gr div::before{content:"";position:absolute;left:0;top:-2px;height:4px;width:100%;background:var(--or);transform:scaleX(var(--t,0));transform-origin:0 0}
+.gr span{display:block;color:var(--g);font-size:16px}.gr b{font:700 clamp(17px,1.8vw,23px)/1.2 Georgia,Gelasio,serif}
+/* trois espaces */
+#esp{padding:clamp(80px,10vw,130px) 0}.tr{display:flex;gap:8px;margin-top:44px;height:440px}
+.tr>div{flex:1;background:var(--n);color:#fff;padding:26px;overflow:hidden;position:relative;transition:flex .8s var(--e),background .5s,color .5s}.tr>div.g1{flex:2.1;background:var(--or);color:var(--n)}
+.tr h3{font:700 clamp(23px,2.5vw,32px)/1.1 Georgia,Gelasio,serif;margin:0 0 18px}.tr ul{list-style:none;margin:0;padding:0;width:250px}.tr li{padding:6px 0;border-top:1px solid #8886}
+.tr svg{position:absolute;right:18px;bottom:14px;width:96px;height:96px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-dasharray:60;stroke-dashoffset:0;opacity:.75}.tr .g1 svg{animation:trace 1.5s var(--e)}@keyframes trace{from{stroke-dashoffset:60}}
+/* synchronisation */
+#syn{padding:clamp(90px,12vw,150px) 0}#syn p{margin-top:16px;color:#ccc;font-size:20px}
+.po{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(36px,7vw,100px);margin-top:54px;position:relative}
+.po::before{content:"";position:absolute;top:50%;left:10%;right:10%;border-top:2px dashed #555}
+.ec{background:#fff;color:var(--n);position:relative;padding:16px;min-height:290px;outline:0 solid var(--or);transition:outline-width .3s}.ec.act{outline-width:5px}
+.ec h3{font:700 20px Georgia,Gelasio,serif;margin:0}.ec>small{color:var(--g);display:block;border-bottom:1px solid var(--n);padding-bottom:10px;font-size:15px}
+.ec div{padding:10px 0;border-bottom:1px solid #ddd;transition:opacity .4s,transform .6s var(--e);line-height:1.3}.ec div b{display:block}.ec div span{color:var(--g);font-size:15px}.js .ec div:not(.on){opacity:0;transform:translateY(14px)}
+.pt{position:absolute;top:50%;width:14px;height:14px;margin:-6px;border-radius:50%;background:var(--or);opacity:0}
+/* grossesse */
+#mer svg{width:100%;height:auto;overflow:visible;display:block;margin-top:30px}#mer text{font:700 19px Calibri,Carlito,Arial;fill:var(--n)}#mer circle{transition:fill .3s,r .4s var(--e)}
+#beb{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;background:var(--n);color:#fff;padding:18px 24px;margin-top:26px;width:fit-content;max-width:100%}#beb b{font:700 24px Georgia,Gelasio,serif;color:var(--or)}
+/* planning et téléphone */
+#rdv{padding:clamp(90px,12vw,150px) 0}#rdv .duo{grid-template-columns:1.2fr .8fr}#rdv p{color:#ccc}
+.sem{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:34px}.sem>div{display:grid;gap:6px;align-content:start}.sem span{font-size:15px;color:#bbb}
+.sem i{font-style:normal;font-weight:700;font-size:15px;height:44px;display:grid;place-items:center;background:#2a2a2a;transition:opacity .4s,transform .6s var(--e);transition-delay:calc(var(--i)*80ms + .4s)}.sem i.o{background:var(--or);color:var(--n)}.js .sem i{opacity:0;transform:scale(.6)}.js .vu .sem i{opacity:1;transform:none}
+.tel{justify-self:center;width:min(300px,80vw);aspect-ratio:.52;border:9px solid #333;border-radius:38px;background:#1c1c1c;padding:54px 12px 0;text-align:center}
+.tel time{font:700 58px/1 Georgia,Gelasio,serif;display:block;margin-bottom:38px}
+.no{background:#fff;color:var(--n);text-align:left;padding:14px;border-radius:14px;font-size:16px;line-height:1.35}.no b{display:block;color:#08734b}
+.js .no{opacity:0;transform:translateY(-70px) scale(.9)}.js .vu .no{opacity:1;transform:none;transition:opacity .4s 1.3s,transform .9s 1.3s var(--e)}
+/* fin */
+#fin{background:var(--or);color:var(--n);padding:clamp(80px,11vw,150px) 0;text-align:center}#fin .btn{background:var(--n);color:#fff;margin-top:32px}#fin :focus-visible{outline-color:var(--n)}
+footer{padding:28px 0;font-size:16px;color:#bbb}footer .w{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}
+@media(max-width:820px){.tr{flex-direction:column;height:auto}.tr>div,.tr>div.g1{flex:none;padding:20px}.tr ul{width:auto;padding-right:90px}.tr svg{width:72px;height:72px}.haut a:not(.btn){display:none}#top .w,.duo,#rdv .duo{grid-template-columns:minmax(0,1fr)}#top p{margin:16px 0 22px;font-size:19px}#top{padding-top:90px}
+.gr div{padding:10px 12px}.duo p{margin-top:10px;font-size:18px}.po{grid-template-columns:minmax(0,1fr);gap:26px}.po::before{left:50%;right:auto;top:5%;bottom:5%;border:0;border-left:2px dashed #555}.ec{min-height:0}.ec div{display:flex;justify-content:space-between;gap:10px;padding:7px 0}.pt{display:none}
+#mer text{font-size:42px;transform:translateY(16px)}#mer text:nth-of-type(even){display:none}#mer svg{margin-top:44px}.sem i{font-size:13px}}
+@media(max-height:620px){.fiche .lg:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="haut"><div class="w"><b>Ma Clinique</b><a href="#esp">Les espaces</a><a href="#syn">L’équipe</a><a href="#mer">Mère et enfant</a><a href="#rdv">Rendez-vous</a><a class="btn demo" href="ma-clinique.html">Essayer</a></div><div id="av"></div></header>
+<main>
+<section id="top" class="s"><div class="w"><div><h1 data-m>Le patient est devant vous. Son dossier aussi.</h1><div class="ap"><p>Maternité, gynéco, médecine générale : tout le suivi se retrouve avec un seul numéro.</p><a class="btn demo" href="ma-clinique.html">Essayer la démonstration</a></div></div>
+<div class="fiche" id="hf" aria-label="Exemple de fiche patient"><div class="tape" id="tp">P-2027-0001</div><h3 style="--i:1">Awa Ouédraogo</h3><small style="--i:2;display:block">28 ans · O+ · patiente fictive</small><div class="al" style="--i:3">Allergie : pénicilline</div><div class="lg" style="--i:4"><span>Dernière visite</span><b>Tension 11/7, tout va bien</b></div><div class="lg" style="--i:5"><span>Examen</span><b>Échographie demandée</b></div><div class="lg" style="--i:6"><span>Prochain rendez-vous</span><b>Aujourd’hui, 09:30</b></div></div></div></section>
+
+<section id="pap" class="sc" style="--h:420vh"><div class="col"><div class="w leg"><h2>Un cahier par service.</h2><h2>Des pages partout.</h2><h2><span class="raye">Où est son dossier ?</span></h2><h2>Un patient, un numéro.</h2></div><div class="tas" id="tas" aria-hidden="true"><div class="fiche" id="une"><small>Carte patient</small><b class="n">P-2027-0001</b><div class="lg" style="margin-top:12px"><span>Patiente</span><b>Awa Ouédraogo</b></div></div></div></div></section>
+
+<section id="fiche" class="sc cl" style="--h:300vh"><div class="col"><div class="w duo"><div><h2>Tout, sur une seule fiche.</h2><p>Chaque visite s’ajoute à la précédente. Le soignant voit l’histoire complète avant de prescrire.</p></div>
+<div class="gr" id="gr"><div><span>Identité</span><b>Awa, 28 ans</b></div><div><span>Groupe sanguin</span><b>O+</b></div><div><span>Allergies</span><b style="color:#a3171d">Pénicilline</b></div><div><span>À prévenir</span><b>Issa, son mari</b></div><div><span>Consultation</span><b>Tension 11/7</b></div><div><span>Examen</span><b>NFS reçue</b></div><div><span>Grossesse</span><b>28 semaines</b></div><div><span>Prochaine visite</span><b>Aujourd’hui</b></div></div></div></div></section>
+
+<section id="esp" class="cl s"><div class="w"><h2 data-m>Trois espaces. Une seule patiente.</h2><div class="ap"><div class="tr" id="tr"><div class="g1"><h3>Maternité</h3><ul><li>Visites prénatales</li><li>Suivi des bébés</li><li>Vaccins des enfants</li><li>Vaccins des mamans</li></ul><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="5" r="3"/><path d="M8 9c-2 4-2 7 0 12M11 9c5 1 7 9-1 9"/></svg></div><div><h3>Gynéco</h3><ul><li>Rendez-vous</li><li>Fiche gynécologique</li><li>Contraception</li><li>Dépistage du col</li></ul><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M12 13v8M8 17h8"/></svg></div><div><h3>Généraliste</h3><ul><li>Consultations</li><li>Examens et résultats</li><li>Traitements</li><li>Antécédents</li></ul><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-3"/><circle cx="18" cy="11" r="2"/></svg></div></div></div></div></section>
+
+<section id="syn" class="s"><div class="w"><h2 data-m>L’accueil écrit. Le médecin voit.</h2><div class="ap"><p>Toute l’équipe ouvre la même fiche, sur ordinateur, tablette ou téléphone.</p></div><div class="po" id="po"></div></div></section>
+
+<section id="mer" class="sc cl" style="--h:280vh"><div class="col"><div class="w"><h2>De la première visite au premier vaccin.</h2><p style="margin-top:14px;font-size:20px">Huit visites prénatales suivies une par une. À la naissance, la fiche du bébé est reliée à celle de sa mère.</p>
+<svg viewBox="-20 0 1140 250" role="img" aria-label="Huit visites prénatales, de 12 à 40 semaines"><path d="M10 200C180 200 200 60 380 90S600 220 760 150 960 30 1090 50" fill="none" stroke="#ddd" stroke-width="6"/><path id="ch" d="M10 200C180 200 200 60 380 90S600 220 760 150 960 30 1090 50" fill="none" stroke="#B08D2E" stroke-width="8"/><g id="pts"></g></svg>
+<div id="beb"><b>P-2027-0002</b><span>Bébé Ouédraogo · 3,2 kg</span><span>BCG et VPO 0 faits</span></div></div></div></section>
+
+<section id="rdv" class="s"><div class="w duo"><div><h2 data-m>La semaine se remplit. Personne n’est oublié.</h2><div class="ap"><p>Le planning montre qui vient, qui est en retard, qui il faut rappeler. Le message WhatsApp est déjà écrit, il reste à l’envoyer.</p></div><div class="sem" id="sem" aria-hidden="true"></div></div>
+<div class="tel" aria-label="Rappel reçu sur un téléphone"><time>08:30</time><div class="no"><b>WhatsApp</b>Bonjour, votre clinique vous rappelle votre rendez-vous de demain à 09:30.</div></div></div></section>
+
+<section id="fin" class="s"><div class="w"><h2 data-m>Et si vous rangiez les cahiers ?</h2><div class="ap"><a class="btn demo" href="ma-clinique.html">Essayer avec des patients fictifs</a></div></div></section>
+</main>
+<footer><div class="w"><span>Ma Clinique. Les patients montrés sont inventés.</span><span>Conçu par LUMINA CRÉATIVE, Ouagadougou</span></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),$$=(s,r=document)=>[...r.querySelectorAll(s)],R=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const k=(x,a=0,b=1)=>Math.max(0,Math.min(1,(x-a)/(b-a))),dx=x=>x*x*(3-2*x);
+// Dans l'aperçu Claude, la démonstration est une page séparée.
+if(self!==top||window.claude)$$('.demo').forEach(a=>{a.href='https://claude.ai/artifact/QdRcxP9axMKkjK7f5DQfBZ';a.target='_blank';a.rel='noopener'});
+
+const E=[['Accueil','Awa est arrivée','09:28'],['Infirmière','Tension 11/7','09:34'],['Médecin','Fer prescrit','09:51']];
+$('po').innerHTML=E.map(e=>`<div class="ec"><h3>${e[0]}</h3><small>P-2027-0001 · Awa</small>${E.map(l=>`<div><b>${l[1]}</b><span>${l[0]}, ${l[2]}</span></div>`).join('')}</div>`).join('')+'<i class="pt"></i><i class="pt"></i>';
+$('sem').innerHTML=[['lun',3],['mar',4],['mer',2],['jeu',5],['ven',3]].map((j,a)=>`<div><span>${j[0]}</span>${Array.from({length:j[1]},(_,n)=>`<i class="${(a+n)%3?'':'o'}" style="--i:${a*2+n}">${['08:00','09:30','11:00','14:00','15:30'][n]}</i>`).join('')}</div>`).join('');
+const ch=$('ch'),L=ch.getTotalLength();$('pts').innerHTML=[12,20,26,30,34,36,38,40].map((s,i)=>{const p=ch.getPointAtLength(L*i/7);return`<circle cx="${p.x}" cy="${p.y}" r="12" fill="#B08D2E" stroke="#fff" stroke-width="4"/><text x="${p.x}" y="${p.y+46}" text-anchor="middle">${s} sem.</text>`}).join('');
+const pts=$$('#pts circle');
+const tr3=[...$('tr').children],choisir=d=>tr3.forEach(x=>x.classList.toggle('g1',x==d));tr3.forEach(d=>{d.onpointerenter=d.onclick=()=>{libre=false;choisir(d)}});let libre=true;
+$$('#gr div').forEach(d=>d.style.setProperty('--t',1));
+
+if(!R){
+ document.documentElement.classList.add('js');
+ $$('[data-m]').forEach(h=>{h.innerHTML=h.textContent.split(' ').map((m,i)=>`<span class="m" style="--i:${i}">${m}</span>`).join(' ')});
+ const vue=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vu');vue.unobserve(e.target)}}),{threshold:.22});$$('.s').forEach(s=>vue.observe(s));
+ // feuilles : pile, dispersion, puis une seule fiche
+ const N=16,al=i=>{const x=Math.sin(i*127.1+3)*43758.5;return x-Math.floor(x)};
+ const fs=Array.from({length:N},(_,i)=>{const d=document.createElement('div');d.className='f';d.innerHTML=[0,1,2,3,4].map(n=>`<i style="top:${14+n*15}%;width:${30+al(i*9+n)*36}%"></i>`).join('');$('tas').insertBefore(d,$('une'));const an=i*2.4;return{d,x:Math.cos(an)*(.2+.27*al(i)),y:.05+Math.sin(an)*(.12+.2*al(i+40)),r:(al(i+80)-.5)*80}});
+ const lg=$$('.leg h2'),tr=[[-1,.2],[.22,.42],[.44,.66],[.72,2]],gr=$$('#gr div'),une=$('une'),beb=$('beb');
+ ch.style.strokeDasharray=L;
+ const pr=e=>{const r=e.getBoundingClientRect();return r.bottom<-50||r.top>innerHeight+50?null:k(-r.top/(r.height-innerHeight))};
+ let att=false;const dessine=()=>{att=false;
+  $('av').style.transform=`scaleX(${k(scrollY/(document.documentElement.scrollHeight-innerHeight))})`;
+  let p=pr($('pap'));if(p!=null){const W=$('tas').clientWidth,H=$('tas').clientHeight,o=dx(k(p,.08,.4)),c=dx(k(p,.62,.8));
+   fs.forEach((f,i)=>{const q=o*(1-c);f.d.style.transform=`translate(${(f.x*q*W+(1-o)*i*2.5).toFixed(1)}px,${(f.y*q*H-(1-o)*i*2.5).toFixed(1)}px) rotate(${(f.r*q+(1-o)*(i%2?1.5:-1.5)).toFixed(1)}deg) scale(${(1-c*.5).toFixed(3)})`;f.d.style.opacity=1-k(c,.75,1)});
+   une.style.opacity=k(p,.74,.8);une.style.transform=`translate(-50%,-50%) scale(${.6+.4*dx(k(p,.74,.86))})`;
+   lg.forEach((h,i)=>{const[a,b]=tr[i],v=Math.min(k(p,a,a+.04),1-k(p,b-.03,b));h.style.opacity=v;h.style.transform=`translateY(${(1-v)*(p>b-.03?-24:24)}px)`;h.style.visibility=v?'visible':'hidden'});lg[2].style.setProperty('--r',dx(k(p,.52,.61)))}
+  p=pr($('fiche'));if(p!=null)gr.forEach((d,i)=>{const v=dx(k(p,i*.1,i*.1+.16));d.style.opacity=v;d.style.transform=`translate(${(1-v)*(i%2?90:-90)}px,${(1-v)*50}px) rotate(${(1-v)*(i%2?7:-7)}deg)`;d.style.setProperty('--t',k(p,i*.1+.1,i*.1+.22))});
+  p=pr($('mer'));if(p!=null){const v=k(p,.02,.72);ch.style.strokeDashoffset=L*(1-v);pts.forEach((c,i)=>{const f=v>=i/7-.004;c.setAttribute('fill',f?'#B08D2E':'#ddd');c.setAttribute('r',f?14:8)});const b=dx(k(p,.74,.88));beb.style.opacity=b;beb.style.transform=`translateY(${(1-b)*60}px)`}};
+ const dem=()=>{if(!att){att=true;requestAnimationFrame(dessine)}};addEventListener('scroll',dem,{passive:true});addEventListener('resize',dem);dessine();
+ // numéro tapé, puis la fiche s'ouvre ; une seule fois
+ const no='P-2027-0001',hf=$('hf');hf.classList.add('off');$('tp').textContent='';let n=0;setTimeout(function t(){$('tp').textContent=no.slice(0,++n);n<no.length?setTimeout(t,85):setTimeout(()=>hf.classList.remove('off'),250)},700);
+ let ie=0;const it=setInterval(()=>{if(!libre)return clearInterval(it);choisir(tr3[++ie%3])},3200);
+ // synchronisation : chaque poste écrit à son tour, les autres reçoivent
+ const ec=$$('.ec'),pt=$$('.pt'),li=ec.map(e=>$$('div',e)),X=[14,50,86];let et=0,tm=null;
+ const pas=()=>{const s=et%5;if(s==0)li.flat().forEach(l=>l.classList.remove('on'));ec.forEach((e,i)=>e.classList.toggle('act',i==s));
+  if(s<3){li[s][s].classList.add('on');[0,1,2].filter(i=>i!=s).forEach((d,j)=>{pt[j].animate([{left:X[s]+'%',opacity:1},{left:X[d]+'%',opacity:1}],{duration:750,easing:'ease-in-out'});setTimeout(()=>et%5!=1||s==0?li[d][s].classList.add('on'):0,720)})}et++;tm=setTimeout(pas,1700)};
+ const vs=new IntersectionObserver(([e])=>{clearTimeout(tm);if(e.isIntersecting){et=0;pas()}},{threshold:.15});vs.observe($('po'));
+}
+}
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ma Clinique</title>
-<meta name="claude:search" content="Application simple de gestion de clinique en français : fiches patients numérotées, planning des rendez-vous, consultations, examens, visites prénatales, suivi du nouveau-né et vaccins. On cherche un patient, on ouvre sa fiche et on ajoute une visite. Présentation noir, blanc et or. Dossier patient, carnet de santé, agenda médical.">
+<meta name="claude:search" content="Application simple de gestion de clinique en français : fiches patients numérotées, planning, et trois espaces, maternité, gynéco et généraliste, avec visites prénatales, bébés, vaccins, contraception et dépistage. On cherche un patient, on ouvre sa fiche et on ajoute une visite. Présentation noir, blanc et or. Dossier patient, carnet de santé, agenda médical.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--ink:#111;--or:#B08D2E;--orc:#D4AF37;--gris:#5C5C5C;--filet:#dedede;--fond:#f6f6f6;--alerte:#a3171d}
@@ -65,11 +65,12 @@ dialog form{padding:22px}dialog h2{margin:0 0 14px}
 .err{color:var(--alerte);font-weight:700;margin:12px 0 0}.err:empty{display:none}
 #toast{position:fixed;left:50%;translate:-50% 0;bottom:90px;background:var(--ink);color:#fff;padding:11px 18px;max-width:90vw}#toast:empty{display:none}
 #verrou{min-height:100%;background:var(--ink);color:#fff;display:grid;place-items:center;padding:24px}#verrou form{width:min(380px,100%);display:grid;gap:14px}#verrou h1{color:var(--orc)}#verrou .err{color:#ffb3b3}#verrou .nu{color:#fff}
-#print{display:none}[hidden]{display:none!important}
+#print{display:none}[hidden]{display:none!important}@media(min-width:761px){.mob{display:none}}
 @media(max-width:760px){
+.onglets{flex-wrap:wrap;overflow:visible}.mob{margin-bottom:10px}
 #app{display:block;padding-bottom:74px}main{padding-top:18px}h1{font-size:28px}
 nav{position:fixed;inset:auto 0 0;height:auto;flex-direction:row;padding:4px;z-index:5}nav b,nav small{display:none}
-nav button{flex:1;flex-direction:column;justify-content:center;gap:2px;font-size:13px;padding:6px 2px}
+nav button{flex:1 1 auto;flex-direction:column;justify-content:center;gap:2px;font-size:13px;padding:6px 1px}nav [data-id=patients],nav [data-id=reglages]{display:none}
 dialog form{padding:16px}.li .act{width:100%}.li .act>*{flex:1}}
 @media print{body>*{display:none!important}body>#print{display:block!important}#print h2{font-size:17px;margin:16px 0 6px}.pc{width:86mm;height:54mm;border:1px solid #111;padding:6mm}.pc strong{font:700 21pt Georgia,serif;display:block;margin:3mm 0}}
 </style>
@@ -139,9 +140,12 @@ let tt;const toast=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout((
 const maj=async m=>{rendre();if(await sauver()&&m)toast(m)};
 
 /* ---------- Données ---------- */
-const neuf=nom=>({clinique:nom,seq:{},patients:[],rdv:[],vaccins:VACCINS,sauvegarde:null});
+const neuf=nom=>({v:2,clinique:nom,seq:{},patients:[],rdv:[],vaccins:VACCINS,sauvegarde:null});
 const numero=()=>{const a=new Date().getFullYear();db.seq[a]=(db.seq[a]||0)+1;return`P-${a}-${String(db.seq[a]).padStart(4,'0')}`};
-const patient=o=>({nom:'',prenom:'',sexe:'F',naissance:'',tel:'',consultations:[],examens:[],grossesses:[],nn:[],vac:{},cree:auj(),...o,id:numero()});
+const patient=o=>({nom:'',prenom:'',sexe:'F',naissance:'',tel:'',consultations:[],examens:[],grossesses:[],nn:[],vac:{},gyn:[],gynF:{},vatm:{},cree:auj(),...o,id:numero()});
+const SERV=['Maternité','Gynéco','Généraliste'],ESP={maternite:'Maternité',gyneco:'Gynéco',general:'Généraliste'};
+// Complète les fiches créées avec une version précédente
+const norm=d=>{d.v=2;d.patients.forEach(p=>{p.gyn??=[];p.gynF??={};p.vatm??={}});d.rdv.forEach(r=>r.service??=/pr[ée]natal|nouveau-n|vaccin/i.test(r.motif)?'Maternité':'Généraliste');return d};
 const P=id=>db.patients.find(p=>p.id===id);
 const nomDe=p=>p?`${p.prenom} ${p.nom}`.trim():'Patient supprimé';
 const demo=()=>{const t=auj();db=neuf('Clinique de démonstration');
@@ -158,8 +162,16 @@ const demo=()=>{const t=auj();db=neuf('Clinique de démonstration');
  ib.nn=[[0,'3.1'],[3,'3.0'],[9,'3.4'],[43,'4.9'],[63,'5.5']].map(([j,w],i)=>({id:uid(),date:plus(ib.naissance,j),etape:NN[i]?.[1]||'Autre visite',poids:w,temp:'36.8',alim:'Sein exclusif',notes:''}));
  const fa=a({nom:'Zongo',prenom:'Fatimata',naissance:plus(t,-5),tel:'72 55 50 31'});vx(fa,1);fa.nn=[{id:uid(),date:fa.naissance,etape:NN[0][1],poids:'2.9',temp:'36.9',alim:'Sein exclusif',notes:'Examen normal.'}];
  a({nom:'Compaoré',prenom:'Jean-Baptiste',sexe:'M',naissance:'1988-06-30',tel:'78 55 50 42'});
- const r=(p,d,heure,motif,statut='Prévu')=>db.rdv.push({id:uid(),pid:p.id,date:plus(t,d),heure,motif,statut});
- r(sou,0,'08:30','Contrôle tension','Venu');r(awa,0,'09:30','Visite prénatale');r(ib,0,'11:00','Vaccination');r(db.patients[5],0,'15:00','Consultation');r(fa,1,'10:00','Visite du nouveau-né');r(sou,2,'08:30','Résultats d’examen');r(mar,4,'14:00','Consultation');};
+ awa.vatm={'VAT 1':{date:plus(t,-112),lot:'DEMO-1'},'VAT 2':{date:plus(t,-80),lot:'DEMO-2'}};
+ const sal=a({nom:'Traoré',prenom:'Salimata',naissance:'1990-11-08',tel:'74 55 50 60',sang:'O+'});
+ sal.gynF={menarche:'13',cycle:'28 jours, réguliers',gest:'3',par:'2',contra:'Injection',contraDate:plus(t,4),dep:plus(t,-380),depRes:'IVA négatif',depProch:plus(t,715)};
+ sal.gyn=[c(-86,{motif:'Renouvellement contraception',ddr:plus(t,-98),ta:'12/8',poids:'68',diag:'Bonne tolérance',trait:'Injection contraceptive faite',soignant:'Dr Ilboudo'})];
+ const ram=a({nom:'Kiendrébéogo',prenom:'Ramata',naissance:'1985-02-17',tel:'75 55 50 71'});
+ ram.gynF={gest:'4',par:'4',dep:plus(t,-1100),depRes:'IVA négatif',depProch:plus(t,-5)};
+ ram.gyn=[c(-20,{motif:'Douleurs pelviennes',ddr:plus(t,-31),ta:'12/7',poids:'72',exam:'Examen sans anomalie visible',diag:'À préciser à l’échographie',trait:'Antalgique',soignant:'Dr Ilboudo'})];
+ ram.examens=[c(-20,{nom:'Échographie pelvienne',statut:'Demandé',resultat:''})];
+ const r=(p,d,heure,motif,statut='Prévu',service='Généraliste')=>db.rdv.push({id:uid(),pid:p.id,date:plus(t,d),heure,motif,statut,service});
+ r(sou,0,'08:30','Contrôle tension','Venu');r(awa,0,'09:30','Visite prénatale','Prévu','Maternité');r(ram,0,'10:15','Résultat d’échographie','Prévu','Gynéco');r(ib,0,'11:00','Vaccination','Prévu','Maternité');r(db.patients[5],0,'15:00','Consultation');r(fa,1,'10:00','Visite du nouveau-né','Prévu','Maternité');r(sou,2,'08:30','Résultats d’examen');r(sal,4,'14:00','Contraception','Prévu','Gynéco');r(mar,4,'15:00','Visite postnatale','Prévu','Maternité');};
 
 /* ---------- Calculs de suivi ---------- */
 const grossesse=p=>p.grossesses.find(g=>!g.fin);
@@ -167,9 +179,17 @@ const etatCpn=g=>{const faits=CPN.map(()=>false);g.cpn.forEach(v=>{const s=ecart
  const i=faits.lastIndexOf(true)+1;return{faits,i,date:i<8?(g.cpn.length?plus(g.ddr,CPN[i]*7):[plus(g.ddr,84),auj()].sort()[0]):null}};
 const nnSuivant=p=>{if(!p.naissance||p.approx||ecart(p.naissance,auj())>60)return;const i=Math.max(-1,...p.nn.map(v=>NN.findIndex(n=>n[1]==v.etape)))+1;return NN[i]&&{nom:NN[i][1],date:plus(p.naissance,NN[i][0])}};
 const vacDus=p=>!p.naissance||p.approx||moisDe(p.naissance)>=60?[]:lireVaccins(db.vaccins).map(g=>({...g,d:g.date(p.naissance),reste:g.liste.filter(v=>!p.vac[v])})).filter(g=>g.reste.length&&g.d<=plus(auj(),7));
+// Vaccin antitétanique de la femme : délai minimal en jours après la dose précédente
+const VAT=[['VAT 1',0],['VAT 2',28],['VAT 3',182],['VAT 4',365],['VAT 5',365]];
+const vatSuivant=p=>{const i=VAT.findIndex(v=>!p.vatm[v[0]]);if(i<0)return;const av=i&&p.vatm[VAT[i-1][0]];return{nom:VAT[i][0],date:av?plus(av.date,VAT[i][1]):auj()}};
+const femme=p=>p.sexe=='F'&&(!p.naissance||moisDe(p.naissance)>=120);
+const aGyn=p=>p.gyn.length||Object.values(p.gynF).some(Boolean);
 const relances=()=>{const t=auj(),r=[];
  db.patients.forEach(p=>{const g=grossesse(p);
   if(g){const e=etatCpn(g);if(e.date&&e.date<=plus(t,7))r.push({p,o:'grossesse',d:e.date,q:g.cpn.length?'Visite prénatale':'Première visite prénatale'})}
+  const a=g&&vatSuivant(p);if(a&&a.date<=plus(t,7))r.push({p,o:'grossesse',d:a.date,q:'Vaccin de la maman : '+a.nom});
+  if(p.gynF.contraDate&&p.gynF.contraDate<=plus(t,7)&&!g)r.push({p,o:'gyn',d:p.gynF.contraDate,q:'Contraception à renouveler'});
+  if(p.gynF.depProch&&p.gynF.depProch<=plus(t,7))r.push({p,o:'gyn',d:p.gynF.depProch,q:'Dépistage du col à faire'});
   const n=nnSuivant(p);if(n&&n.date<=plus(t,3))r.push({p,o:'enfant',d:n.date,q:'Visite nouveau-né : '+n.nom.toLowerCase()});
   const v=vacDus(p);if(v.length)r.push({p,o:'enfant',d:v[0].d,q:'Vaccins : '+v.flatMap(x=>x.reste).join(', ')});
   p.examens.filter(x=>x.statut=='Demandé').forEach(x=>r.push({p,o:'examens',d:x.date,q:'Résultat attendu : '+x.nom,ex:1}))});
@@ -215,16 +235,18 @@ const F={
    if(o.mere){const m=trouver(o.mere);if(!m||m===p)return'Numéro de la mère introuvable.';o.mere=m.id}
    const x=!p&&db.patients.find(q=>plat(nomDe(q))==plat(o.prenom+' '+o.nom));const w=x&&`${nomDe(x)} existe déjà (${x.id}, ${age(x)}). Appuyez encore sur Enregistrer si c’est une autre personne.`;
    if(x&&av!=w)return w;
-   if(p){Object.assign(p,o);maj('Fiche modifiée')}else{const n=patient(o);db.patients.push(n);aller('fiche',n.id);maj('Numéro attribué : '+n.id)}},
+   if(p){Object.assign(p,o);maj('Fiche modifiée')}else{const n=patient(o);db.patients.push(n);const o2={maternite:n.sexe=='F'&&!(n.naissance&&moisDe(n.naissance)<60)?'grossesse':'enfant',gyneco:'gyn'}[V.v];V.choisi=!!o2;aller('fiche',n.id,o2||'suivi');maj('Numéro attribué : '+n.id)}},
   suppr:p&&(()=>{db.patients=db.patients.filter(x=>x!==p);db.rdv=db.rdv.filter(r=>r.pid!==p.id);db.patients.forEach(x=>{if(x.mere==p.id)x.mere=''});aller('patients');maj('Fiche supprimée')})})},
- rdv(r,pid,motif){ouvrirForm({titre:r?'Modifier le rendez-vous':'Nouveau rendez-vous',val:r?{...r,qui:etiq(P(r.pid))}:{qui:pid?etiq(P(pid)):'',date:V.v=='planning'?V.a:auj(),motif},
-  champs:[{k:'qui',l:'Patient (nom ou numéro)',req:1,dl:choix()},{...date},{k:'heure',l:'Heure',t:'time',req:1,d:1},{k:'motif',l:'Motif',dl:['Consultation','Contrôle','Visite prénatale','Visite du nouveau-né','Vaccination','Examen'],req:1,d:1},{k:'statut',l:'État',o:['Prévu','Venu','Absent'],d:1}],
+ rdv(r,pid,motif,service){ouvrirForm({titre:r?'Modifier le rendez-vous':'Nouveau rendez-vous',val:r?{...r,qui:etiq(P(r.pid))}:{qui:pid?etiq(P(pid)):'',date:V.v=='planning'?V.a:auj(),motif,service:service||ESP[V.v]||(V.v=='planning'&&V.f)||'Généraliste'},
+  champs:[{k:'qui',l:'Patient (nom ou numéro)',req:1,dl:choix()},{...date},{k:'heure',l:'Heure',t:'time',req:1,d:1},{k:'service',l:'Service',o:SERV,d:1},{k:'motif',l:'Motif',dl:['Consultation','Contrôle','Visite prénatale','Visite postnatale','Visite du nouveau-né','Vaccination','Contraception','Dépistage du col','Échographie','Examen'],req:1,d:1},{k:'statut',l:'État',o:['Prévu','Venu','Absent'],d:1}],
   ok:(o,av)=>{const p=trouver(o.qui);if(!p)return'Patient introuvable ou plusieurs patients possibles. Choisissez dans la liste, ou créez d’abord sa fiche.';delete o.qui;
    const x=db.rdv.find(y=>y!==r&&y.date==o.date&&y.heure==o.heure&&y.statut!='Absent'),w=x&&`${nomDe(P(x.pid))} a déjà rendez-vous à ${o.heure}. Appuyez encore sur Enregistrer pour garder les deux.`;if(x&&av!=w)return w;
    o.pid=p.id;if(r)Object.assign(r,o);else db.rdv.push({id:uid(),...o});if(V.v=='planning')V.a=o.date;maj('Rendez-vous enregistré')},
   suppr:r&&(()=>{db.rdv=db.rdv.filter(x=>x!==r);maj('Rendez-vous supprimé')})})},
  consultations(p,l){ligne(()=>p.consultations,l,l?'Consultation':'Nouvelle consultation',[{...date},{k:'soignant',l:'Soignant',d:1},{k:'motif',l:'Motif',req:1},{k:'ta',l:'Tension',d:1},{k:'temp',l:'Température (°C)',m:'decimal',d:1},{k:'poids',l:'Poids (kg)',m:'decimal',d:1},{k:'taille',l:'Taille (cm)',m:'decimal',d:1},{k:'diag',l:'Diagnostic',t:'zone'},{k:'trait',l:'Traitement',t:'zone'}])},
- examens(p,l){ligne(()=>p.examens,l,l?'Examen':'Nouvel examen',[{k:'nom',l:'Examen',req:1,dl:['NFS','Goutte épaisse','TDR paludisme','Glycémie','Groupe sanguin','Électrophorèse','Sérologie VIH','Syphilis','Ag HBs','Albumine / sucre urinaire','ECBU','Échographie','Radiographie']},{...date,l:'Date de demande'},{k:'statut',l:'État',o:['Demandé','Reçu'],d:1},{k:'resultat',l:'Résultat',t:'zone'}])},
+ gyn(p,l){ligne(()=>p.gyn,l,'Consultation gynéco',[{...date},{k:'soignant',l:'Soignant',d:1},{k:'motif',l:'Motif',req:1,dl:['Contrôle annuel','Contraception','Douleurs pelviennes','Règles irrégulières','Infection','Désir de grossesse','Dépistage du col','Ménopause']},{k:'ddr',l:'Dernières règles',t:'date',d:1},{k:'ta',l:'Tension',d:1},{k:'poids',l:'Poids (kg)',m:'decimal',d:1},{k:'temp',l:'Température (°C)',m:'decimal',d:1},{k:'exam',l:'Examen clinique (seins, col, pelvis)',t:'zone'},{k:'diag',l:'Diagnostic',t:'zone'},{k:'trait',l:'Traitement',t:'zone'}])},
+ gynF(p){ouvrirForm({titre:'Fiche gynécologique',val:p.gynF,champs:[{k:'menarche',l:'Âge des premières règles',m:'numeric',d:1},{k:'cycle',l:'Cycle (durée, régularité)',d:1},{k:'gest',l:'Nombre de grossesses',m:'numeric',d:1},{k:'par',l:'Nombre d’accouchements',m:'numeric',d:1},{k:'contra',l:'Contraception',o:['','Aucune','Pilule','Injection','Implant','DIU (stérilet)','Préservatif','Autre'],d:1},{k:'contraDate',l:'À renouveler le',t:'date',d:1},{k:'dep',l:'Dernier dépistage du col',t:'date',d:1},{k:'depRes',l:'Résultat du dépistage',d:1},{k:'depProch',l:'Prochain dépistage',t:'date',d:1},{k:'ant',l:'Antécédents gynécologiques et opérations',t:'zone'}],ok:o=>{p.gynF=o;maj('Fiche gynécologique enregistrée')}})},
+ examens(p,l){ligne(()=>p.examens,l,l?'Examen':'Nouvel examen',[{k:'nom',l:'Examen',req:1,dl:['NFS','Goutte épaisse','TDR paludisme','Glycémie','Groupe sanguin','Électrophorèse','Sérologie VIH','Syphilis','Ag HBs','Albumine / sucre urinaire','ECBU','Échographie obstétricale','Échographie pelvienne','Frottis','Mammographie','Prélèvement vaginal','Radiographie']},{...date,l:'Date de demande'},{k:'statut',l:'État',o:['Demandé','Reçu'],d:1},{k:'resultat',l:'Résultat',t:'zone'}])},
  grossesse(p,g){ouvrirForm({titre:g?'Modifier la grossesse':'Nouvelle grossesse',val:g||{},champs:[{k:'ddr',l:'Premier jour des dernières règles',t:'date',req:1},{k:'notes',l:'Grossesses précédentes, risques',t:'zone'}],
   ok:o=>{if(futur(o.ddr))return futur(o.ddr);if(!g&&ecart(o.ddr,auj())>308)return'Cette date remonte à plus de 44 semaines : vérifiez-la.';if(g)Object.assign(g,o);else p.grossesses.push({id:uid(),cpn:[],...o});maj('Grossesse enregistrée')},
   suppr:g&&(()=>{p.grossesses=p.grossesses.filter(x=>x!==g);maj('Supprimée')})})},
@@ -233,7 +255,8 @@ const F={
   ok:o=>{if(futur(o.date))return futur(o.date);if(o.date<g.ddr)return'Cette date est avant le début de la grossesse.';Object.assign(g,{fin:o.date,issue:o.issue,mode:o.mode,finNotes:o.notes});
    if(o.issue=='Naissance'){const b=patient({nom:p.nom,prenom:o.prenom||'Bébé',sexe:o.sexe[0],naissance:o.date,tel:p.tel,adresse:p.adresse,mere:p.id});if(o.poids)b.nn.push({id:uid(),date:o.date,etape:NN[0][1],poids:o.poids,notes:''});db.patients.push(b);aller('fiche',b.id,'enfant');maj('Fiche du bébé créée : '+b.id)}else maj('Enregistré')}})},
  nn(p,l){ligne(()=>p.nn,l,'Visite de l’enfant',[{...date},{k:'etape',l:'Visite',o:[...NN.map(n=>n[1]),'Autre visite'],def:nnSuivant(p)?.nom||'Autre visite',d:1},{k:'poids',l:'Poids (kg)',m:'decimal',d:1},{k:'taille',l:'Taille (cm)',m:'decimal',d:1},{k:'pc',l:'Périmètre crânien (cm)',m:'decimal',d:1},{k:'temp',l:'Température (°C)',m:'decimal',d:1},{k:'alim',l:'Alimentation',o:['','Sein exclusif','Mixte','Lait artificiel','Diversification'],d:1},{k:'cordon',l:'Cordon',o:['','Propre','Infecté','Tombé'],d:1},{k:'danger',l:'Signes de danger'},{k:'notes',l:'Observations',t:'zone'}])},
- vac(p,nom){const v=p.vac[nom];ouvrirForm({titre:'Vaccin '+nom,val:v||{date:auj()},champs:[{...date,l:'Fait le'},{k:'lot',l:'N° de lot',d:1}],ok:o=>{if(futur(o.date))return futur(o.date);if(p.naissance&&o.date<p.naissance)return'Cette date est avant la naissance.';p.vac[nom]=o;maj('Vaccin enregistré')},suppr:v&&(()=>{delete p.vac[nom];maj('Retiré')})})}
+ vat(p,nom){F.vac(p,nom,p.vatm)},
+ vac(p,nom,l=p.vac){const v=l[nom];ouvrirForm({titre:'Vaccin '+nom,val:v||{date:auj()},champs:[{...date,l:'Fait le'},{k:'lot',l:'N° de lot',d:1}],ok:o=>{if(futur(o.date))return futur(o.date);if(p.naissance&&o.date<p.naissance)return'Cette date est avant la naissance.';l[nom]=o;maj('Vaccin enregistré')},suppr:v&&(()=>{delete l[nom];maj('Retiré')})})}
 };
 const plat=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
 const etiq=p=>p?`${p.id} · ${nomDe(p)}`:'';
@@ -247,21 +270,37 @@ const aller=(v,a=null,o='suivi')=>{Object.assign(V,{v,a,o});if(v!='fiche')V.q=''
 addEventListener('popstate',e=>{if(db&&e.state?.v&&!$('app').hidden){if($('dlg').open)$('dlg').close();Object.assign(V,e.state);rendre()}});
 const b=(a,t,c='',x='')=>`<button type="button" class="${c}" data-a="${a}"${x}>${t}</button>`;
 const ligP=p=>`<button type="button" class="li" data-a="fiche" data-id="${esc(p.id)}"><div><strong>${esc(nomDe(p))}</strong><br><small>${esc(age(p))}${p.tel?' · '+esc(p.tel):''}</small></div><span class="num">${esc(p.id)}</span></button>`;
-const ligR=(r,jr)=>{const p=P(r.pid);return`<div class="li"><span class="h">${esc(r.heure)}</span><div><strong>${esc(nomDe(p))}</strong><br><small>${jr?esc(fr(r.date))+' · ':''}${esc(r.motif)}</small></div><div class="act">${r.statut=='Prévu'?(r.date<=auj()?b('venu','Venu','or',` data-id="${esc(r.id)}"`)+b('absent','Absent','',` data-id="${esc(r.id)}"`):p?rappel(p,r):''):`<span class="${r.statut=='Absent'?'tard':'ok'}" style="align-self:center">${esc(r.statut)}</span>`}${V.v=='fiche'?'':b('fiche','Fiche','',` data-id="${esc(r.pid)}"`)}${b('rdvmod','Modifier','nu',` data-id="${esc(r.id)}"`)}</div></div>`};
+const ligR=(r,jr)=>{const p=P(r.pid);return`<div class="li"><span class="h">${esc(r.heure)}</span><div><strong>${esc(nomDe(p))}</strong><br><small>${jr?esc(fr(r.date))+' · ':''}${esc(r.motif)}${ESP[V.v]?'':' · '+esc(r.service)}</small></div><div class="act">${r.statut=='Prévu'?(r.date<=auj()?b('venu','Venu','or',` data-id="${esc(r.id)}"`)+b('absent','Absent','',` data-id="${esc(r.id)}"`):p?rappel(p,r):''):`<span class="${r.statut=='Absent'?'tard':'ok'}" style="align-self:center">${esc(r.statut)}</span>`}${V.v=='fiche'?'':b('fiche','Fiche','',` data-id="${esc(r.pid)}"`)}${b('rdvmod','Modifier','nu',` data-id="${esc(r.id)}"`)}</div></div>`};
 const tri=(a,b)=>(a.date+a.heure)<(b.date+b.heure)?-1:1;
 const bandeau=()=>cleStock=='demo'?`<div class="info"><span><strong>Démonstration.</strong> Tous ces patients sont inventés${VITRINE?'. N’entrez pas de vrais patients ici.':'.'}</span>${VITRINE?'':b('creer','Commencer avec ma clinique','or')}</div>`
  :db.patients.length&&(!db.sauvegarde||ecart(db.sauvegarde,auj())>=7)?`<div class="info"><span><strong>Pensez à sauvegarder.</strong> ${db.sauvegarde?'Dernière sauvegarde : '+fr(db.sauvegarde):'Aucune sauvegarde pour le moment'}.</span>${b('exporter','Sauvegarder','or')}</div>`:'';
 const resultats=()=>{const r=chercher(V.q).sort((a,b)=>plat(a.nom+a.prenom)<plat(b.nom+b.prenom)?-1:1);return r.length?`<div class="liste">${r.slice(0,100).map(ligP).join('')}</div>${r.length>100?'<p class="vide">Seuls les 100 premiers sont affichés. Précisez la recherche.</p>':''}`:`<p class="vide">${V.q?'Aucun patient trouvé.':'Aucun patient pour le moment. Créez la première fiche.'}</p>`};
 const champQ=`<input type="search" id="q" aria-label="Chercher un patient" placeholder="Nom, numéro ou téléphone" autocomplete="off">`;
+const entree=(p,o,t1,t2='',tard)=>`<div class="li"><div><strong>${esc(nomDe(p))}</strong> <small class="num">${esc(p.id)}</small><br><small>${esc(t1)}</small></div><span class="${tard?'tard':'g'}">${esc(t2)}</span>${b('fiche','Ouvrir','',` data-id="${esc(p.id)}" data-o="${o}"`)}</div>`;
+const liste=(a,vide)=>a.length?`<div class="liste">${a.slice(0,100).join('')}</div>${a.length>100?`<p class="vide">Et ${a.length-100} autres, à retrouver dans Patients.</p>`:''}`:`<p class="vide">${vide}</p>`;
+const quand=d=>{const j=ecart(d,auj());return j>7?`en retard de ${j} j`:j>0?`depuis ${j} j`:j?'le '+fr(d):'aujourd’hui'};
+const espace=(titre,corps)=>{const a=db.rdv.filter(x=>x.service==titre&&x.date>=auj()&&x.date<=plus(auj(),7)).sort(tri);
+ return`<div class="barre"><h1>${titre}</h1><div class="act">${b('npat',titre=='Généraliste'?'Nouveau patient':'Nouvelle fiche','or')}${b('nrdv','Nouveau rendez-vous')}</div></div>${corps}<h2>Rendez-vous des 7 prochains jours</h2>${liste(a.map(x=>ligR(x,1)),'Aucun rendez-vous prévu.')}`};
+const parDate=a=>a.sort((x,y)=>x.d<y.d?-1:1).map(x=>x.h);
 const E={
+ maternite(){const on=[['gr','Grossesses'],['bb','Bébés'],['ve','Vaccins enfants'],['vm','Vaccins mamans']];if(!on.some(x=>x[0]==V.o))V.o='gr';const t=auj(),ps=db.patients;
+  const en=ps.filter(p=>p.naissance&&moisDe(p.naissance)<60);
+  const c={gr:()=>liste(parDate(ps.filter(grossesse).map(p=>{const g=grossesse(p),e=etatCpn(g),d=e.date||plus(g.ddr,280);return{d,h:entree(p,'grossesse',`${sa(g.ddr,t)} · terme prévu le ${fr(plus(g.ddr,280))}`,e.date?'Visite : '+quand(d):'8 visites faites',e.date&&ecart(d,t)>7)}})),'Aucune grossesse en cours. Créez la fiche de la maman, puis déclarez la grossesse.'),
+   bb:()=>liste(en.filter(p=>moisDe(p.naissance)<24).sort((x,y)=>x.naissance<y.naissance?1:-1).map(p=>{const n=nnSuivant(p),w=rec(p.nn).find(x=>x.poids);return entree(p,'enfant',age(p)+(w?' · '+w.poids+' kg':'')+(P(p.mere)?' · mère : '+nomDe(P(p.mere)):''),n?'Visite : '+quand(n.date):'',n&&ecart(n.date,t)>7)}),'Aucun bébé suivi pour le moment.'),
+   ve:()=>liste(parDate(en.filter(p=>!p.approx).map(p=>{const g=lireVaccins(db.vaccins).map(x=>({nom:x.nom,d:x.date(p.naissance),r:x.liste.filter(v=>!p.vac[v])})).filter(x=>x.r.length).sort((x,y)=>x.d<y.d?-1:1)[0];return g&&{d:g.d,h:entree(p,'enfant',`${age(p)} · ${g.nom} : ${g.r.join(', ')}`,quand(g.d),ecart(g.d,t)>7)}}).filter(Boolean)),'Tous les vaccins sont à jour.'),
+   vm:()=>liste(parDate(ps.filter(p=>p.grossesses.length||Object.keys(p.vatm).length||ps.some(x=>x.mere==p.id)).map(p=>{const v=vatSuivant(p),n=VAT.filter(x=>p.vatm[x[0]]).length;return{d:v?.date||'9999',h:entree(p,'grossesse',`${n} dose${n>1?'s':''} sur 5`,v?`${v.nom} : ${quand(v.date)}`:'Complet',v&&n&&ecart(v.date,t)>7)}})),'Aucune maman suivie pour le moment.')};
+  return espace('Maternité',`<div class="onglets" role="tablist">${on.map(x=>`<button type="button" role="tab" aria-selected="${x[0]==V.o}" data-a="onglet" data-id="${x[0]}">${x[1]}</button>`).join('')}</div><div style="margin-top:14px">${c[V.o]()}</div>`)},
+ gyneco(){const der=p=>rec(p.gyn)[0]?.date||'';const l=relances().filter(x=>x.o=='gyn');
+  return espace('Gynéco',(l.length?`<h2>À rappeler</h2>${liste(l.map(x=>entree(x.p,'gyn',x.q,quand(x.d),ecart(x.d,auj())>7)))}`:'')+`<h2>Patientes suivies</h2>${liste(db.patients.filter(aGyn).sort((x,y)=>der(x)<der(y)?1:-1).map(p=>entree(p,'gyn',age(p)+(p.gynF.contra?' · contraception : '+p.gynF.contra.toLowerCase():''),der(p)?'vue le '+fr(der(p)):'')),'Aucune patiente suivie en gynéco pour le moment.')}`)},
+ general(){const der=p=>rec(p.consultations)[0]?.date;return espace('Généraliste',`<h2>Derniers patients vus</h2>${liste(db.patients.filter(p=>p.consultations.length).sort((x,y)=>der(x)<der(y)?1:-1).map(p=>entree(p,'suivi',age(p)+' · '+rec(p.consultations)[0].motif,'vu le '+fr(der(p)))),'Aucune consultation pour le moment.')}`)},
  jour(){const t=auj(),r=db.rdv.filter(x=>x.date==t).sort(tri),l=relances();
-  return`<div class="barre"><h1>Aujourd’hui</h1><div class="act">${b('npat','Nouveau patient','or')}${b('nrdv','Nouveau rendez-vous')}</div></div><p class="g">${esc(jour(t))}</p>${champQ}<div id="res"></div>
+  return`<div class="barre"><h1>Aujourd’hui</h1><div class="act">${b('npat','Nouveau patient','or')}${b('nrdv','Nouveau rendez-vous')}</div></div><div class="act mob">${b('nav','Tous les patients','',' data-id="patients"')}${b('nav','Réglages','',' data-id="reglages"')}</div><p class="g">${esc(jour(t))}</p>${champQ}<div id="res"></div>
   <h2>Rendez-vous du jour</h2>${r.length?`<div class="liste">${r.map(x=>ligR(x)).join('')}</div>`:'<p class="vide">Aucun rendez-vous aujourd’hui.</p>'}
   <h2>À suivre</h2>${l.length?`<div class="liste">${l.slice(0,50).map(x=>{const j=ecart(x.d,t);return`<div class="li"><div><strong>${esc(nomDe(x.p))}</strong><br><small>${esc(x.q)}</small></div><span class="${j>7&&!x.ex?'tard':'g'}">${x.ex?(j?'depuis '+j+' j':'aujourd’hui'):j>7?'en retard de '+j+' j':j>0?'depuis '+j+' j':j?'dans '+-j+' j':'aujourd’hui'}</span><div class="act">${x.ex?'':rappel(x.p)}${b('fiche','Ouvrir','',` data-id="${esc(x.p.id)}" data-o="${x.o}"`)}</div></div>`}).join('')}</div>${l.length>50?`<p class="vide">Et ${l.length-50} autres.</p>`:''}`:'<p class="vide">Rien à relancer. Tout est à jour.</p>'}`},
  patients(){return`<div class="barre"><h1>Patients</h1>${b('npat','Nouveau patient','or')}</div>${champQ}<p class="g" style="margin:10px 0">${db.patients.length} fiche${db.patients.length>1?'s':''}</p><div id="res">${resultats()}</div>`},
- planning(){const d=dt(V.a),l=plus(V.a,-((d.getDay()+6)%7)),r=db.rdv.filter(x=>x.date==V.a).sort(tri);
-  return`<div class="barre"><h1>Planning</h1>${b('nrdv','Nouveau rendez-vous','or')}</div><div class="barre">${b('jr','‹ Avant','',` data-id="${plus(V.a,-7)}"`)}${b('jr','Aujourd’hui','nu',` data-id="${auj()}"`)}${b('jr','Après ›','',` data-id="${plus(V.a,7)}"`)}</div>
-  <div class="sem">${[0,1,2,3,4,5,6].map(i=>{const j=plus(l,i),n=db.rdv.filter(x=>x.date==j).length;return`<button type="button" data-a="jr" data-id="${j}" class="${j==auj()?'auj':''}" aria-pressed="${j==V.a}" aria-label="${esc(jour(j))}, ${n} rendez-vous"><span>${dt(j).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</span><strong>${dt(j).getDate()}</strong><i>${n?n+' rdv':''}</i></button>`}).join('')}</div>
+ planning(){const d=dt(V.a),l=plus(V.a,-((d.getDay()+6)%7)),r=db.rdv.filter(x=>x.date==V.a&&(!V.f||x.service==V.f)).sort(tri);
+  return`<div class="barre"><h1>Planning</h1>${b('nrdv','Nouveau rendez-vous','or')}</div><div class="onglets" style="margin:0 0 16px">${['',...SERV].map(x=>`<button type="button" data-a="filtre" data-id="${x}" aria-selected="${(V.f||'')==x}">${x||'Tous'}</button>`).join('')}</div><div class="barre">${b('jr','‹ Avant','',` data-id="${plus(V.a,-7)}"`)}${b('jr','Aujourd’hui','nu',` data-id="${auj()}"`)}${b('jr','Après ›','',` data-id="${plus(V.a,7)}"`)}</div>
+  <div class="sem">${[0,1,2,3,4,5,6].map(i=>{const j=plus(l,i),n=db.rdv.filter(x=>x.date==j&&(!V.f||x.service==V.f)).length;return`<button type="button" data-a="jr" data-id="${j}" class="${j==auj()?'auj':''}" aria-pressed="${j==V.a}" aria-label="${esc(jour(j))}, ${n} rendez-vous"><span>${dt(j).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</span><strong>${dt(j).getDate()}</strong><i>${n?n+' rdv':''}</i></button>`}).join('')}</div>
   <h2>${esc(jour(V.a))}</h2>${r.length?`<div class="liste">${r.map(x=>ligR(x)).join('')}</div>`:'<p class="vide">Aucun rendez-vous ce jour-là.</p>'}`},
  reglages(){const d=cleStock=='demo';return`<h1>Réglages</h1>
   ${d?`<h2>Démonstration</h2><p>Vous pouvez tout essayer, puis remettre les exemples de départ.</p><div class="act">${b('reset','Remettre les exemples')}${VITRINE?'':b('creer','Commencer avec ma clinique','or')}</div>`
@@ -270,7 +309,7 @@ const E={
   <h2>Calendrier des vaccins</h2><p>Une ligne par âge. À faire valider par la clinique selon le calendrier national en vigueur.</p><textarea id="vx" aria-label="Calendrier des vaccins" rows="8">${esc(db.vaccins)}</textarea><div class="act" style="margin-top:8px">${b('vacsave','Enregistrer le calendrier')}</div>`},
  fiche(){const p=P(V.a);if(!p)return'<p class="vide">Cette fiche n’existe plus.</p>';
   const enfant=p.naissance&&moisDe(p.naissance)<60||p.nn.length||Object.keys(p.vac).length,gr=p.grossesses.length||p.sexe=='F'&&(!p.naissance||moisDe(p.naissance)>=120);
-  const on=[['suivi','Consultations'],['examens','Examens'],gr&&['grossesse','Grossesse'],enfant&&['enfant','Enfant et vaccins'],['rdv','Rendez-vous'],['infos','Informations']].filter(Boolean);
+  const on=[['suivi','Généraliste'],['examens','Examens'],(femme(p)||aGyn(p))&&['gyn','Gynéco'],gr&&['grossesse','Maternité'],enfant&&['enfant','Enfant et vaccins'],['rdv','Rendez-vous'],['infos','Informations']].filter(Boolean);
   if(!on.some(x=>x[0]==V.o))V.o='suivi';if(enfant&&V.o=='suivi'&&!p.consultations.length&&!V.choisi)V.o='enfant';
   return`${b('retour','‹ Retour','nu')}<div class="barre"><div><h1>${esc(nomDe(p))}</h1><span class="num"><strong>${esc(p.id)}</strong></span> <span class="g">· ${esc(age(p))} · ${p.sexe=='M'?'Masculin':'Féminin'}${p.sang?' · '+esc(p.sang):''}</span></div><div class="act">${b('prdv','Rendez-vous','or')}${p.tel?`<a class="btn" href="tel:${esc(p.tel.replace(/[^\d+]/g,''))}">${esc(p.tel)}</a>`:''}${b('pmod','Modifier')}</div></div>
   ${p.allergies?`<div class="alerte">Allergies : ${esc(p.allergies)}</div>`:''}
@@ -279,8 +318,11 @@ const E={
 const det=x=>{const t=x.filter(y=>y[1]);return t.length?`<dl>${t.map(y=>`<dt>${y[0]}</dt><dd>${esc(y[1])}${y[2]||''}</dd>`).join('')}</dl>`:''};
 const carte=(l,titre,x,a)=>`<div class="carte"><header><h3>${titre}</h3>${b(a,'Modifier','nu',` data-id="${esc(l.id)}"`)}</header>${det(x)}</div>`;
 const rec=a=>[...a].sort((x,y)=>x.date<y.date?1:-1);
+const gynDet=c=>[['Dernières règles',fr(c.ddr)],['Tension',c.ta],['Température',c.temp,' °C'],['Poids',c.poids,' kg'],['Examen clinique',c.exam],['Diagnostic',c.diag],['Traitement',c.trait],['Soignant',c.soignant]];
+const gynInfos=f=>det([['Premières règles',f.menarche,' ans'],['Cycle',f.cycle],['Grossesses',f.gest],['Accouchements',f.par],['Contraception',f.contra],['À renouveler le',fr(f.contraDate)],['Dépistage du col',[fr(f.dep),f.depRes].filter(Boolean).join(' · ')],['Prochain dépistage',fr(f.depProch)],['Antécédents',f.ant]]);
 const O={
- suivi:p=>`<div class="barre" style="margin-top:20px"><h2 style="margin:0">Consultations</h2>${b('ncons','Ajouter une consultation','or')}</div>${rec(p.consultations).map(c=>carte(c,`${fr(c.date)} · ${esc(c.motif)}`,[['Tension',c.ta],['Température',c.temp,' °C'],['Poids',c.poids,' kg'],['Taille',c.taille,' cm'],['Diagnostic',c.diag],['Traitement',c.trait],['Soignant',c.soignant]],'mcons')).join('')||'<p class="vide">Aucune consultation pour le moment.</p>'}`,
+ gyn:p=>`<div class="barre" style="margin-top:20px"><h2 style="margin:0">Fiche gynécologique</h2>${b('gynf',aGyn(p)?'Modifier la fiche':'Remplir la fiche')}</div>${gynInfos(p.gynF)||'<p class="vide">Cycle, contraception, dépistage : rien de noté pour le moment.</p>'}<div class="barre" style="margin-top:30px"><h2 style="margin:0">Consultations gynéco</h2>${b('ngyn','Ajouter une consultation','or')}</div>${rec(p.gyn).map(c=>carte(c,`${fr(c.date)} · ${esc(c.motif)}`,gynDet(c),'mgyn')).join('')||'<p class="vide">Aucune consultation gynéco pour le moment.</p>'}`,
+ suivi:p=>`<div class="barre" style="margin-top:20px"><h2 style="margin:0">Consultations générales</h2>${b('ncons','Ajouter une consultation','or')}</div>${rec(p.consultations).map(c=>carte(c,`${fr(c.date)} · ${esc(c.motif)}`,[['Tension',c.ta],['Température',c.temp,' °C'],['Poids',c.poids,' kg'],['Taille',c.taille,' cm'],['Diagnostic',c.diag],['Traitement',c.trait],['Soignant',c.soignant]],'mcons')).join('')||'<p class="vide">Aucune consultation pour le moment.</p>'}`,
  examens:p=>`<div class="barre" style="margin-top:20px"><h2 style="margin:0">Examens</h2>${b('nex','Ajouter un examen','or')}</div>${rec(p.examens).map(c=>carte(c,esc(c.nom),[['Demandé le',fr(c.date)],['État',c.statut],['Résultat',c.resultat]],'mex')).join('')||'<p class="vide">Aucun examen pour le moment.</p>'}`,
  grossesse:p=>{const g=grossesse(p),a=p.grossesses.filter(x=>x.fin);let h='';
   if(g){const e=etatCpn(g),t=ecart(g.ddr,auj());h=`<div class="barre" style="margin-top:20px"><h2 style="margin:0">${sa(g.ddr,auj())}</h2><div class="act">${b('ncpn','Ajouter une visite','or')}${b('fin','Accouchement')}${b('mgr','Modifier','nu')}</div></div>
@@ -290,6 +332,7 @@ const O={
    ${rec(g.cpn).map(c=>carte(c,`${fr(c.date)} · ${sa(g.ddr,c.date)}`,cpnDet(c),'mcpn')).join('')||'<p class="vide">Aucune visite prénatale pour le moment.</p>'}`}
   else h=`<div class="barre" style="margin-top:20px"><p class="vide" style="margin:0">Pas de grossesse en cours.</p>${b('ngr','Déclarer une grossesse','or')}</div>`;
   const bb=db.patients.filter(x=>x.mere==p.id);
+  const vs=vatSuivant(p);h+=`<h2>Vaccins de la maman</h2><p class="g">Antitétanique, 5 doses. ${vs?`Prochaine dose : ${vs.nom}, à partir du ${fr(vs.date)}.`:'Les 5 doses sont faites.'}</p><div class="vac">${VAT.map(([n])=>{const f=p.vatm[n];return f||n==vs?.nom?b('vat',n+(f?' · fait le '+fr(f.date):' · à noter'),f?'f':'',` data-id="${n}"`):''}).join('')}${Object.keys(p.vatm).filter(n=>!VAT.some(v=>v[0]==n)).map(n=>b('vat',esc(n)+' · fait le '+fr(p.vatm[n].date),'f',` data-id="${esc(n)}"`)).join('')}${b('vatautre','Autre vaccin')}</div>`;
   return h+(a.length?`<h2>Grossesses précédentes</h2>${a.map(x=>`<div class="carte"><strong>${fr(x.fin)}</strong> · ${esc(x.issue)}${x.mode?' · '+esc(x.mode):''} · ${x.cpn.length} visite${x.cpn.length>1?'s':''}${x.finNotes?`<br>${esc(x.finNotes)}`:''}${rec(x.cpn).length?`<details><summary>Voir les visites</summary>${rec(x.cpn).map(c=>`<h3 style="margin:12px 0 6px">${fr(c.date)}</h3>${det(cpnDet(c))}`).join('')}</details>`:''}</div>`).join('')}`:'')+(bb.length?`<h2>Ses enfants</h2><div class="liste">${bb.map(ligP).join('')}</div>`:'')},
  enfant:p=>{const n=nnSuivant(p),v=lireVaccins(db.vaccins),t=auj(),m=p.mere&&P(p.mere),prevus=new Set(v.flatMap(g=>g.liste)),autres=Object.keys(p.vac).filter(x=>!prevus.has(x));
   return`<div class="barre" style="margin-top:20px"><h2 style="margin:0">Croissance et visites</h2>${b('nnn','Ajouter une visite','or')}</div>${m?`<p>Mère : ${b('fiche',esc(nomDe(m)),'nu',` data-id="${esc(m.id)}" data-o="grossesse"`)}</p>`:''}${n?`<p><strong>Prochaine visite : ${n.nom.toLowerCase()}</strong>, vers le ${fr(n.date)}</p>`:''}${courbe(p)}
@@ -304,9 +347,9 @@ const courbe=p=>{if(!p.naissance)return'';const pts=[...p.nn,...p.consultations]
  const L=Math.min(1000,Math.max(300,$('main').clientWidth-40)),H=190,mi=Math.min(...pts.map(x=>x.w)),ma=Math.max(...pts.map(x=>x.w)),a=pts[0].j,z=pts.at(-1).j,X=j=>20+(L-60)*(j-a)/(z-a||1),Y=w=>H-40-(H-75)*(w-mi)/(ma-mi||1);let dx=-99;
  return`<h3 style="margin-top:14px">Poids (kg)</h3><svg class="c" viewBox="0 0 ${L} ${H}" role="img" aria-label="Poids : ${pts.map(x=>x.w+' kg le '+fr(x.d)).join(', ')}"><path d="M0 ${H-24}H${L}" stroke="#dedede"/><polyline points="${pts.map(x=>X(x.j)+','+Y(x.w)).join(' ')}" fill="none" stroke="#B08D2E" stroke-width="3"/>${pts.map((x,i)=>{const s=X(x.j)-dx>50;if(s)dx=X(x.j);return`<circle cx="${X(x.j)}" cy="${Y(x.w)}" r="5" fill="#111"/>${s?`<text x="${X(x.j)}" y="${Y(x.w)-12}" text-anchor="middle" style="fill:#111;font-weight:700">${String(x.w).replace('.',',')}</text><text x="${X(x.j)}" y="${H-6}" text-anchor="middle">${x.j<60?x.j+' j':Math.floor(x.j/30.4)+' mois'}</text>`:''}`}).join('')}</svg>`};
 
-const IC={jour:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',patients:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',planning:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>',reglages:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
+const IC={jour:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',patients:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',planning:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>',maternite:'<circle cx="10" cy="5" r="3"/><path d="M8 9c-2 4-2 7 0 12M11 9c5 1 7 9-1 9"/>',gyneco:'<circle cx="12" cy="8" r="5"/><path d="M12 13v8M8 17h8"/>',general:'<path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-3"/><circle cx="18" cy="11" r="2"/>',reglages:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
 const rendre=()=>{const act=V.v=='fiche'?'patients':V.v;
- $('nav').innerHTML=`<b>${esc(db.clinique)}</b>${[['jour','Aujourd’hui'],['patients','Patients'],['planning','Planning'],['reglages','Réglages']].map(x=>`<button type="button" data-a="nav" data-id="${x[0]}"${x[0]==act?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[x[0]]}</svg>${x[1]}</button>`).join('')}<small>Conçu par LUMINA CRÉATIVE</small>`;
+ $('nav').innerHTML=`<b>${esc(db.clinique)}</b>${[['jour','Aujourd’hui'],['maternite','Maternité'],['gyneco','Gynéco'],['general','Généraliste'],['planning','Planning'],['patients','Patients'],['reglages','Réglages']].map(x=>`<button type="button" data-a="nav" data-id="${x[0]}"${x[0]==act?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[x[0]]}</svg>${x[1]}</button>`).join('')}<small>Conçu par LUMINA CRÉATIVE</small>`;
  $('main').innerHTML=bandeau()+E[V.v]();if($('q'))$('q').value=V.q,V.q&&V.v=='jour'&&($('res').innerHTML=resultats())};
 $('main').addEventListener('input',e=>{if(e.target.id=='q'){V.q=e.target.value.trim();$('res').innerHTML=V.v=='jour'&&!V.q?'':resultats()}});
 
@@ -315,7 +358,9 @@ const imprimer=h=>{$('print').innerHTML=h;window.print()};
 const A={
  nav:i=>aller(i),jr:i=>aller('planning',i),fiche:(i,x)=>{V.choisi=!!x.o;aller('fiche',i,x.o||'suivi')},retour:()=>{V.v=='fiche'&&history.state?.v=='fiche'&&history.length>1?history.back():aller('patients')},
  onglet:i=>{V.o=i;V.choisi=1;try{history.replaceState({v:V.v,a:V.a,o:i},'')}catch{}rendre()},
- npat:()=>F.patient(),pmod:()=>F.patient(P(V.a)),nrdv:()=>F.rdv(),prdv:()=>F.rdv(null,V.a,{grossesse:'Visite prénatale',enfant:'Visite du nouveau-né'}[V.o]||'Consultation'),
+ npat:()=>F.patient(),pmod:()=>F.patient(P(V.a)),nrdv:()=>F.rdv(),prdv:()=>F.rdv(null,V.a,{grossesse:'Visite prénatale',enfant:'Visite du nouveau-né'}[V.o]||'Consultation',{grossesse:'Maternité',enfant:'Maternité',gyn:'Gynéco'}[V.o]),
+ filtre:i=>{V.f=i;rendre()},ngyn:()=>F.gyn(P(V.a)),mgyn:i=>F.gyn(P(V.a),P(V.a).gyn.find(x=>x.id==i)),gynf:()=>F.gynF(P(V.a)),vat:i=>F.vat(P(V.a),i),
+ vatautre:()=>{const p=P(V.a);ouvrirForm({titre:'Autre vaccin',val:{date:auj()},champs:[{k:'n',l:'Vaccin',req:1,dl:['Hépatite B','HPV','Grippe','Covid-19']},{...date,l:'Fait le'},{k:'lot',l:'N° de lot',d:1}],ok:o=>{if(futur(o.date))return futur(o.date);if(p.vatm[o.n])return'Ce vaccin est déjà noté. Précisez la dose, par exemple « Hépatite B 2 ».';p.vatm[o.n]={date:o.date,lot:o.lot};maj('Vaccin enregistré')}})},
  rdvmod:i=>F.rdv(db.rdv.find(r=>r.id==i)),venu:i=>{db.rdv.find(r=>r.id==i).statut='Venu';maj('Noté : venu')},absent:i=>{db.rdv.find(r=>r.id==i).statut='Absent';maj('Noté : absent')},
  ncons:()=>F.consultations(P(V.a)),mcons:i=>F.consultations(P(V.a),P(V.a).consultations.find(x=>x.id==i)),nex:()=>F.examens(P(V.a)),mex:i=>F.examens(P(V.a),P(V.a).examens.find(x=>x.id==i)),
  ngr:()=>F.grossesse(P(V.a)),mgr:()=>F.grossesse(P(V.a),grossesse(P(V.a))),ncpn:()=>F.cpn(P(V.a),grossesse(P(V.a))),mcpn:i=>{const g=grossesse(P(V.a));F.cpn(P(V.a),g,g.cpn.find(x=>x.id==i))},fin:()=>F.fin(P(V.a),grossesse(P(V.a))),
@@ -330,7 +375,7 @@ const A={
   const u=URL.createObjectURL(new Blob([c],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);if(!d){db.sauvegarde=auj();maj('Sauvegarde téléchargée')}},
  carte:()=>{const p=P(V.a);imprimer(`<div class="pc">${esc(db.clinique)}<strong>${esc(p.id)}</strong>${esc(nomDe(p))}<br><small>Présentez cette carte à chaque visite.</small></div>`)},
  imprimer:()=>{const p=P(V.a),s=(t,a,f)=>a.length?`<h2>${t}</h2>${rec(a).map(f).join('')}`:'',k=(t,x)=>`<div class="carte"><strong>${t}</strong>${det(x)}</div>`;
-  imprimer(`<p>${esc(db.clinique)} · imprimé le ${fr(auj())}</p><h1>${esc(nomDe(p))} · ${esc(p.id)}</h1><h2>Informations</h2>${infos(p)}${s('Consultations',p.consultations,c=>k(`${fr(c.date)} · ${esc(c.motif)}`,[['Tension',c.ta],['Température',c.temp],['Poids',c.poids],['Diagnostic',c.diag],['Traitement',c.trait],['Soignant',c.soignant]]))}${s('Examens',p.examens,c=>k(`${fr(c.date)} · ${esc(c.nom)}`,[['État',c.statut],['Résultat',c.resultat]]))}${p.grossesses.map(g=>`<h2>Grossesse · terme prévu le ${fr(plus(g.ddr,280))}</h2>${rec(g.cpn).map(c=>k(`${fr(c.date)} · ${sa(g.ddr,c.date)}`,cpnDet(c))).join('')}`).join('')}${s('Visites de l’enfant',p.nn,c=>k(`${fr(c.date)} · ${esc(c.etape)}`,[['Poids',c.poids],['Taille',c.taille],['Température',c.temp],['Alimentation',c.alim],['Signes de danger',c.danger],['Observations',c.notes]]))}${Object.keys(p.vac).length?`<h2>Vaccins</h2>${det(Object.entries(p.vac).map(([n,v])=>[esc(n),fr(v.date)+(v.lot?' · lot '+v.lot:'')]))}`:''}`)}
+  imprimer(`<p>${esc(db.clinique)} · imprimé le ${fr(auj())}</p><h1>${esc(nomDe(p))} · ${esc(p.id)}</h1><h2>Informations</h2>${infos(p)}${s('Consultations',p.consultations,c=>k(`${fr(c.date)} · ${esc(c.motif)}`,[['Tension',c.ta],['Température',c.temp],['Poids',c.poids],['Diagnostic',c.diag],['Traitement',c.trait],['Soignant',c.soignant]]))}${s('Examens',p.examens,c=>k(`${fr(c.date)} · ${esc(c.nom)}`,[['État',c.statut],['Résultat',c.resultat]]))}${aGyn(p)?`<h2>Gynéco</h2>${gynInfos(p.gynF)}${rec(p.gyn).map(c=>k(`${fr(c.date)} · ${esc(c.motif)}`,gynDet(c))).join('')}`:''}${Object.keys(p.vatm).length?`<h2>Vaccins de la maman</h2>${det(Object.entries(p.vatm).map(([n,v])=>[esc(n),fr(v.date)+(v.lot?' · lot '+v.lot:'')]))}`:''}${p.grossesses.map(g=>`<h2>Grossesse · terme prévu le ${fr(plus(g.ddr,280))}</h2>${rec(g.cpn).map(c=>k(`${fr(c.date)} · ${sa(g.ddr,c.date)}`,cpnDet(c))).join('')}`).join('')}${s('Visites de l’enfant',p.nn,c=>k(`${fr(c.date)} · ${esc(c.etape)}`,[['Poids',c.poids],['Taille',c.taille],['Température',c.temp],['Alimentation',c.alim],['Signes de danger',c.danger],['Observations',c.notes]]))}${Object.keys(p.vac).length?`<h2>Vaccins</h2>${det(Object.entries(p.vac).map(([n,v])=>[esc(n),fr(v.date)+(v.lot?' · lot '+v.lot:'')]))}`:''}`)}
 };
 document.addEventListener('click',e=>{const x=e.target.closest('[data-a]');if(x)A[x.dataset.a]?.(x.dataset.id,x.dataset)});
 
@@ -346,22 +391,22 @@ function creer(){if(!base||!crypto.subtle)return sansStock();
   navigator.storage?.persist?.().catch(()=>{});veille();aller('jour');toast('C’est prêt. Créez votre premier patient.')}})}
 const ecranMdp=s=>{$('app').hidden=true;const v=$('verrou');v.hidden=false;
  v.innerHTML='<form><h1>Ma Clinique</h1><label for="mdp">Mot de passe</label><input id="mdp" type="password" autocomplete="current-password" autofocus><p class="err" role="alert"></p><button class="or">Ouvrir</button></form>';
- v.querySelector('form').onsubmit=async e=>{e.preventDefault();const er=v.querySelector('.err');er.textContent='';try{const sl=de64(s.sel),k=await deriver($('mdp').value.trim(),sl);db=await dechiffrer(s,k);sel=sl;cle=k;cleStock='clinique';rev=s.rev;v.innerHTML='';v.hidden=true;$('app').hidden=false;veille();aller('jour')}catch{er.textContent='Mot de passe incorrect.'}}};
+ v.querySelector('form').onsubmit=async e=>{e.preventDefault();const er=v.querySelector('.err');er.textContent='';try{const sl=de64(s.sel),k=await deriver($('mdp').value.trim(),sl);db=norm(await dechiffrer(s,k));sel=sl;cle=k;cleStock='clinique';rev=s.rev;v.innerHTML='';v.hidden=true;$('app').hidden=false;veille();aller('jour')}catch{er.textContent='Mot de passe incorrect.'}}};
 // Verrouillage après 15 minutes sans activité
 let vt,vOn=false;const veille=()=>{if(!vOn){vOn=true;['pointerdown','keydown'].forEach(x=>addEventListener(x,veille,true))}clearTimeout(vt);vt=setTimeout(()=>cle&&location.reload(),9e5)};
 const valide=d=>d&&typeof d.clinique=='string'&&typeof d.vaccins=='string'&&d.seq&&Array.isArray(d.rdv)&&Array.isArray(d.patients)&&d.patients.every(p=>p.id&&p.vac&&['consultations','examens','grossesses','nn'].every(k=>Array.isArray(p[k])));
 $('fichier').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let c;try{c=JSON.parse(await f.text())}catch{}
  if(c?.app!='ma-clinique')return avis('Fichier non reconnu','Ce fichier n’est pas une sauvegarde de Ma Clinique.');
- if(!c.data){if(cleStock!='demo')return avis('Sauvegarde de démonstration','Ce fichier contient des patients inventés. Il ne peut pas remplacer vos vraies fiches.');if(!valide(c.clair))return avis('Fichier abîmé','La sauvegarde est incomplète.');db=c.clair;aller('jour');return maj('Démonstration restaurée')}
+ if(!c.data){if(cleStock!='demo')return avis('Sauvegarde de démonstration','Ce fichier contient des patients inventés. Il ne peut pas remplacer vos vraies fiches.');if(!valide(c.clair))return avis('Fichier abîmé','La sauvegarde est incomplète.');db=norm(c.clair);aller('jour');return maj('Démonstration restaurée')}
  if(!base||!crypto.subtle)return sansStock();
  ouvrirForm({titre:'Restaurer la sauvegarde',intro:cleStock=='clinique'?'Attention : toutes les fiches actuelles de cet appareil seront remplacées par celles de la sauvegarde.':'Les fiches de la sauvegarde seront installées sur cet appareil.',bouton:'Restaurer',champs:[{k:'m',l:'Mot de passe de la sauvegarde',t:'password',req:1}],ok:async o=>{let s,k,d;
   try{s=de64(c.sel);k=await deriver(o.m,s);d=await dechiffrer(c,k)}catch{return'Mot de passe incorrect ou fichier abîmé.'}if(!valide(d))return'La sauvegarde est incomplète.';
-  await file;const av=[db,sel,cle,cleStock,rev];rev=(await lire('clinique'))?.rev||0;db=d;sel=s;cle=k;cleStock='clinique';if(!await sauver()){[db,sel,cle,cleStock,rev]=av;return false}veille();aller('jour');toast('Sauvegarde restaurée')}})};
+  await file;const av=[db,sel,cle,cleStock,rev];rev=(await lire('clinique'))?.rev||0;db=norm(d);sel=s;cle=k;cleStock='clinique';if(!await sauver()){[db,sel,cle,cleStock,rev]=av;return false}veille();aller('jour');toast('Sauvegarde restaurée')}})};
 (async()=>{try{base=await ouvrir()}catch{}
  let s=null;try{s=VITRINE?null:await lire('clinique')}catch{}
  if(s)return ecranMdp(s);
  let d=null;try{d=await lire('demo')}catch{}
- if(valide(d?.clair)){db=d.clair;rev=d.rev}else demo();
+ if(valide(d?.clair)&&d.clair.v==2){db=norm(d.clair);rev=d.rev}else{demo();rev=d?.rev||0}
  $('app').hidden=false;try{history.replaceState({v:'jour',a:null,o:'suivi'},'')}catch{}rendre()})();
 }
 </script>
