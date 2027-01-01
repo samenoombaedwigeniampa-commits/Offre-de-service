@@ -168,12 +168,12 @@ function demarrer() {
   };
 
   /* ---------- Fichiers du site ---------- */
-  const fichier = (f, type, csp) => { const d = fs.readFileSync(f); return { d, z: /image/.test(type) ? null : zlib.gzipSync(d), type, csp, e: '"' + crypto.createHash('sha256').update(d).digest('hex').slice(0, 20) + '"' }; };
-  const SITE = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
-  const APP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+  const fichier = (f, type, csp) => { const d = fs.readFileSync(f); return { d, z: /image|font/.test(type) ? null : zlib.gzipSync(d), type, csp, e: '"' + crypto.createHash('sha256').update(d).digest('hex').slice(0, 20) + '"' }; };
+  const SITE = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+  const APP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
   const pub = f => path.join(__dirname, 'public', f), html = 'text/html; charset=utf-8', js = 'text/javascript; charset=utf-8';
   const S = { '/': fichier(path.join(__dirname, '..', 'index.html'), html, SITE), '/ma-clinique.html': fichier(path.join(__dirname, '..', 'ma-clinique.html'), html, SITE),
-    '/app': fichier(pub('app.html'), html, APP), '/app.js': fichier(pub('app.js'), js), '/app.css': fichier(pub('app.css'), 'text/css; charset=utf-8'), '/manifest.json': fichier(pub('manifest.json'), 'application/manifest+json'), '/icone.svg': fichier(pub('icone.svg'), 'image/svg+xml'), '/icone.png': fichier(pub('icone.png'), 'image/png') };
+    '/app': fichier(pub('app.html'), html, APP), '/app.js': fichier(pub('app.js'), js), '/app.css': fichier(pub('app.css'), 'text/css; charset=utf-8'), '/manifest.json': fichier(pub('manifest.json'), 'application/manifest+json'), '/icone.svg': fichier(pub('icone.svg'), 'image/svg+xml'), '/icone.png': fichier(pub('icone.png'), 'image/png'), '/police.woff2': fichier(pub('police.woff2'), 'font/woff2') };
 
   const corps = req => new Promise((ok, ko) => { const m = []; let n = 0; req.on('data', d => { n += d.length; if (n > 1e6) { ko(new Refus(413, 'Envoi trop volumineux.')); req.destroy(); } else m.push(d); }); req.on('end', () => { try { const o = JSON.parse(Buffer.concat(m).toString() || '{}'); objet(o) ? ok(o) : ko(new Refus(400, 'Demande non valide')); } catch { ko(new Refus(400, 'Demande non valide')); } }); req.on('error', ko); });
 
