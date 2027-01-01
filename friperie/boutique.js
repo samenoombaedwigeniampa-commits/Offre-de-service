@@ -53,3 +53,9 @@ const DEFILE = [
   { id:"robe-leopard", image:"leopard", ratio:.3193, mot:"SAFARI", fond:"#a8dcf2", ton:"#83c6e4", encre:"#3d0019", titre:"La robe qu'on voit de loin.", texte:"Du léopard bleu et rose, ça ne s'excuse pas, ça se porte.", details:[["Bustier froncé",.572,.266],["Imprimé dégradé",.544,.48],["Longueur chevilles",.516,.748]] },
   { id:"robe-tartan", image:"tartan", ratio:.356, mot:"TARTAN", fond:"#f7bccb", ton:"#ee9bb1", encre:"#3d0019", titre:"Des carreaux plein de caractère.", texte:"Coupe droite, facile à vivre, avec des baskets ou des talons.", details:[["Encolure ronde",.454,.247],["Manches trois-quarts",.897,.41],["Grandes poches",.211,.552]] },
 ];
+
+/* La ronde : les tenues qui tournent. [id de la pièce, nom de l'image détourée dans images/] */
+const RONDE = [
+  ["robe-chevrons","chevrons"], ["robe-leopard","leopard"], ["combi-rayee-col-v","rayee"], ["robe-carreaux-rouge","carreauxrouge"], ["robe-camel","camel"], ["robe-pois-ivoire","poisivoire"],
+  ["tailleur-violet","tailleur"], ["robe-blanche-rayures","blanche"], ["tunique-bleue","tunique"], ["robe-tartan","tartan"], ["robe-marine-boutonnee","boutonnee"],
+];

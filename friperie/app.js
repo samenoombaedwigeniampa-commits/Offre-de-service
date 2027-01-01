@@ -80,6 +80,36 @@ function peindre(t) {
   });
 }
 
+/* ── la ronde : les tenues tournent, celle du milieu passe en grand ── */
+const ronde = $("#ronde"), manege = $("#manege"), RO = RONDE.map(([id, image]) => ({ p: parId(id), image })).filter(r => r.p && !r.p.vendue), nR = RO.length;
+manege.insertAdjacentHTML("beforeend", RO.map((r, i) => `<img src="images/${r.image}.webp" alt="" data-i="${i}" draggable="false">`).join(""));
+const eR = [...manege.querySelectorAll("img")], tirets = $("#podium .pts"), mod = (a, n) => ((a % n) + n) % n;
+let pos = calme ? 0 : -nR * .55, but = calme ? 0 : pos, face = -1, tire = null, lance = calme;
+function tourner() {
+  pos += (but - pos) * (calme ? 1 : tire ? .35 : .085);
+  const W = manege.clientWidth, H = manege.clientHeight, ray = Math.min(W * (W < 800 ? .62 : .44), 680);
+  eR.forEach((e, i) => {
+    let d = mod(i - pos, nR); if (d > nR / 2) d -= nR;
+    const a = d / nR * Math.PI * 2, z = Math.cos(a), g = (z + 1) / 2, k = .3 + .7 * Math.pow(g, 2.6);
+    e.style.visibility = z > -.25 ? "" : "hidden"; e.style.zIndex = Math.round(g * 100); e.style.opacity = borne((z + .25) * .62 + Math.max(0, z - .8) * 2);
+    e.style.transform = `translate(-50%,0) translate3d(${Math.sin(a) * ray}px,${-(1 - g) * H * .2}px,0) scale(${k})`;
+  });
+  tirets.style.strokeDashoffset = pos * 90;
+  const f = mod(Math.round(but), nR); if (f !== face) { face = f; const p = RO[f].p;
+    $("#legende").innerHTML = `<h3>${esc(p.nom)}</h3><p>Taille ${esc(p.taille)}${p.prix ? ", " + F(p.prix) + " CFA" : ""}</p><button class="btn" type="button">Voir la pièce</button>`; }
+}
+const cran = n => { lance = true; but = Math.round(but) + n; };
+ronde.onclick = e => { const t = e.target.closest("[data-tour]"); if (t) cran(+t.dataset.tour); else if (e.target.closest("#legende .btn")) ouvrir(RO[face].p); };
+ronde.onkeydown = e => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n) { e.preventDefault(); cran(n); } };
+manege.onpointerdown = e => { if (e.button) return; lance = true; but = pos; tire = { x: e.clientX, b: pos, d: 0, v: 0, l: e.clientX, i: e.target.dataset.i }; manege.setPointerCapture(e.pointerId); };
+manege.onpointermove = e => { if (!tire) return; tire.v = tire.v * .6 + (e.clientX - tire.l) * .4; tire.l = e.clientX; tire.d = Math.max(tire.d, Math.abs(e.clientX - tire.x)); but = tire.b - (e.clientX - tire.x) / Math.min(innerWidth * .22, 230); };
+manege.onpointerup = e => { const t = tire; tire = null; if (!t) return;
+  if (t.d > 7) { but = Math.round(but - t.v / 22); return; }
+  but = Math.round(but); if (t.i == null) return;
+  if (+t.i === mod(but, nR)) ouvrir(RO[t.i].p); else { let d = mod(t.i - but, nR); if (d > nR / 2) d -= nR; but += d; } };
+manege.onpointercancel = () => { tire = null; but = Math.round(but); };
+new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); if (!lance) { lance = true; but = 0; } } }, { threshold: .35 }).observe(ronde);
+
 /* ── champ de points de couture qui écrivent ── */
 const cv = $("#points"), cx = cv.getContext("2d"), sec = $(".couture"), arts = $$("#etapes article"), COUL = ["#f0c25e", "#ff9fbd", "#f0c25e", "#ffffff"];
 let P = [], cibles = [], cw = 0, chh = 0, sp = 0;
@@ -121,18 +151,27 @@ function coudre(t) {
 /* ── boucle ── */
 const avance = e => { const r = e.getBoundingClientRect(); return borne(-r.top / (r.height - innerHeight)); };
 const visible = e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-let ds = scrollY, premier = true;
+let bal = 0, ds = scrollY, premier = true;
 function boucle(t) {
   const dy = scrollY - ds; ds = scrollY; sx += (px - sx) * .07; sy += (py - sy) * .07;
   va += (-borne(dy, -90, 90) * .035 - angle) * .05; va *= .9; angle = calme ? 0 : angle + va;
   if (visible(piste)) { const c = avance(piste) * N; s = premier || calme ? c : s + (c - s) * .13; peindre(t); }
   if (!calme && visible(sec)) { const c = avance(sec); sp = premier ? c : sp + (c - sp) * .13; coudre(t); }
+  if (visible(ronde)) tourner();
+  // les cintres se balancent quand on défile
+  if (!calme && Math.abs(angle - bal) > .02 && visible(grille)) { bal = angle; grille.style.setProperty("--bal", bal.toFixed(2)); }
   premier = false; requestAnimationFrame(boucle);
 }
 addEventListener("pointermove", e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; }, { passive: true });
 let lw = 0; addEventListener("resize", () => { if (innerWidth !== lw || Math.abs(cv.clientHeight - chh) > 120) { lw = innerWidth; preparer(); } });
 
-/* ── dressing ── */
+/* ── dressing : chaque rangée est une tringle ── */
+const CINTRE = `<svg class="cintre" viewBox="0 0 200 74" aria-hidden="true"><path d="M100 38V30Q100 25 105 22A11 11 0 1 0 89 13M100 38L192 66Q196 72 188 72H12Q4 72 8 66Z"/></svg>`;
+const arrivee = calme || !("IntersectionObserver" in window) ? null : new IntersectionObserver(l => l.filter(x => x.isIntersecting).forEach((x, n) => {
+  arrivee.unobserve(x.target); const e = x.target.querySelector(".pend"); x.target.classList.remove("attend");
+  // elles glissent sur la tringle, puis se balancent
+  e.animate([{ transform: `translateX(${innerWidth * .8}px) rotate(11deg)` }, { transform: "translateX(0) rotate(-8deg)", offset: .5, easing: "ease-in-out" }, { transform: "rotate(4.5deg)", offset: .68, easing: "ease-in-out" }, { transform: "rotate(-2deg)", offset: .84, easing: "ease-in-out" }, { transform: "none" }], { duration: 1500, delay: n * 90, easing: "cubic-bezier(.2,.7,.3,1)", fill: "backwards" });
+}), { rootMargin: "0px 0px -8% 0px" });
 const grille = $("#grille"), TAILLES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"]; let type = "Tout";
 const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let panier = lire("lpd-panier", []).filter(id => parId(id) && !parId(id).vendue);
@@ -147,26 +186,41 @@ function ranger() {
   const L = PIECES.filter(p => (type === "Tout" || p.type === type) && (!t || tailles(p.taille).includes(t)) && (!c || p.couleur === c));
   if (tri) L.sort((a, b) => ((a.prix ?? 1e9) - (b.prix ?? 1e9)) * (tri === "asc" ? 1 : -1));
   const n = L.filter(p => !p.vendue).length; $("#compte").textContent = `${n} pièce${n > 1 ? "s" : ""} à saisir`;
-  grille.innerHTML = L.map(p => `<button type="button" class="piece${p.vendue ? " partie" : ""}" data-id="${esc(p.id)}"><span class="cadre">${visuel(p)}${p.photos[1] ? `<img src="${esc(url(p.photos[1]))}" alt="" loading="lazy">` : ""}${p.taille ? `<span class="taille">Taille ${esc(p.taille)}</span>` : ""}${p.vendue ? '<span class="tampon">Déjà partie</span>' : ""}</span><span class="txt">${esc(p.nom)}${p.prix ? `<i>${F(p.prix)}</i>` : ""}</span></button>`).join("") || `<p class="vide">Rien ici pour l'instant. Essaie un autre style ou une autre couleur.</p>`;
-  if (!calme) [...grille.querySelectorAll(".cadre")].forEach((e, i) => e.animate([{ clipPath: "inset(0 0 100% 0 round 16px)", transform: "translateY(30px)" }, { clipPath: "inset(0 0 0 0 round 16px)", transform: "none" }], { duration: 650, delay: Math.min(i, 8) * 45, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
+  arrivee?.disconnect();
+  grille.innerHTML = L.map((p, i) => `<button type="button" class="piece${p.vendue ? " partie" : ""}${arrivee ? " attend" : ""}" style="--h:${.7 + i * 7 % 5 * .15}" data-id="${esc(p.id)}"><span class="pend">${CINTRE}<span class="cadre">${visuel(p)}${p.photos[1] ? `<img src="${esc(url(p.photos[1]))}" alt="" loading="lazy">` : ""}${p.taille ? `<span class="taille">Taille ${esc(p.taille)}</span>` : ""}${p.vendue ? '<span class="tampon">Déjà partie</span>' : ""}<span class="prise">Dans ton panier</span></span>${p.prix ? `<span class="prixtag">${F(p.prix)}</span>` : ""}</span><span class="txt">${esc(p.nom)}</span></button>`).join("") || `<p class="vide">Rien ici pour l'instant. Essaie un autre style ou une autre couleur.</p>`;
+  marquer(); if (arrivee) grille.querySelectorAll(".piece").forEach(e => arrivee.observe(e));
 }
 $("#types").onclick = e => { const b = e.target.closest("button"); if (!b) return; type = b.dataset.t; $$("#types button").forEach(x => x.setAttribute("aria-pressed", x === b)); ranger(); };
 $("#taille").onchange = $("#tri").onchange = $("#couleur").onchange = ranger;
 grille.onclick = e => { const b = e.target.closest(".piece"); if (b) ouvrir(parId(b.dataset.id)); };
 
+const marquer = () => grille.querySelectorAll(".piece").forEach(e => e.classList.toggle("choisie", panier.includes(e.dataset.id)));
 const fiche = $("#fiche"), tiroir = $("#panier");
 function ouvrir(p) {
   const deja = panier.includes(p.id), manque = [!p.prix && "le prix", !p.taille && "la taille"].filter(Boolean).join(" et ");
-  fiche.innerHTML = `<div class="fcorps"><div class="vue"><img src="${esc(url(p.photos[0]))}" alt="${esc(p.nom)}">${p.photos[1] ? `<div class="minis">${p.photos.map((f, i) => `<button type="button" aria-pressed="${!i}" aria-label="Photo ${i + 1}" data-f="${esc(url(f))}"><img src="${esc(url(f))}" alt=""></button>`).join("")}</div>` : ""}</div><div class="infos"><button class="x" type="button" data-ferme>Fermer</button><h2 id="ficheNom">${esc(p.nom)}</h2>${p.prix ? `<p class="prix">${F(p.prix)} CFA</p>` : ""}<p>${esc(p.detail)}</p><dl>${p.taille ? `<dt>Taille</dt><dd>${esc(p.taille)}</dd>` : ""}<dt>Couleur</dt><dd>${esc(p.couleur)}</dd></dl>${manque ? `<p>On te confirme ${manque} dès que tu nous écris.</p>` : ""}<p>${esc(BOUTIQUE.livraison)}</p><button class="btn" id="prendre" type="button" ${p.vendue || deja ? "disabled" : ""}>${p.vendue ? "Déjà partie" : deja ? "Déjà dans ton panier" : "Je craque"}</button></div></div>`;
-  const grande = fiche.querySelector(".vue>img");
-  fiche.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { grande.src = b.dataset.f; fiche.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b)); if (!calme) grande.animate([{ clipPath: "circle(0 at 50% 100%)" }, { clipPath: "circle(150% at 50% 100%)" }], { duration: 500, easing: "ease-out" }); });
+  fiche.innerHTML = `<div class="fcorps"><div class="vue"><div class="loupe"><img src="${esc(url(p.photos[0]))}" alt="${esc(p.nom)}" draggable="false"><button class="pres" type="button" aria-pressed="false">Voir de près</button></div>${p.photos[1] ? `<div class="minis">${p.photos.map((f, i) => `<button type="button" aria-pressed="${!i}" aria-label="Photo ${i + 1}" data-f="${esc(url(f))}"><img src="${esc(url(f))}" alt=""></button>`).join("")}</div>` : ""}</div><div class="infos"><i class="trou" aria-hidden="true"></i><button class="x" type="button" data-ferme>Fermer</button><h2 id="ficheNom">${esc(p.nom)}</h2>${p.prix ? `<p class="prix">${F(p.prix)} CFA</p>` : ""}<p>${esc(p.detail)}</p><dl>${p.taille ? `<dt>Taille</dt><dd>${esc(p.taille)}</dd>` : ""}<dt>Couleur</dt><dd>${esc(p.couleur)}</dd></dl>${manque ? `<p>On te confirme ${manque} dès que tu nous écris.</p>` : ""}<p>${esc(BOUTIQUE.livraison)}</p><button class="btn" id="prendre" type="button" ${p.vendue || deja ? "disabled" : ""}>${p.vendue ? "Déjà partie" : deja ? "Déjà dans ton panier" : "Je craque"}</button></div></div>`;
+  const grande = fiche.querySelector(".loupe img"), loupe = grande.parentNode, pres = loupe.querySelector(".pres");
+  // la loupe : on touche le tissu, puis on se promène dessus
+  let zoom = false, ox = 50, oy = 42, g = null;
+  const viser = () => { grande.style.transformOrigin = `${ox}% ${oy}%`; grande.style.transform = zoom ? "scale(2.4)" : ""; loupe.classList.toggle("zoome", zoom); pres.textContent = zoom ? "Voir en entier" : "Voir de près"; pres.setAttribute("aria-pressed", zoom); };
+  const sous = e => { const r = loupe.getBoundingClientRect(); ox = borne((e.clientX - r.left) / r.width * 100, 0, 100); oy = borne((e.clientY - r.top) / r.height * 100, 0, 100); };
+  pres.onclick = () => { zoom = !zoom; ox = 50; oy = 42; viser(); };
+  grande.onpointerdown = e => { g = { x: e.clientX, y: e.clientY, ox, oy, d: 0 }; if (zoom) grande.setPointerCapture(e.pointerId); };
+  grande.onpointermove = e => { if (!zoom) return; if (e.pointerType === "mouse") { sous(e); viser(); } else if (g) { g.d = Math.max(g.d, Math.hypot(e.clientX - g.x, e.clientY - g.y)); ox = borne(g.ox - (e.clientX - g.x) / loupe.clientWidth * 72, 0, 100); oy = borne(g.oy - (e.clientY - g.y) / loupe.clientHeight * 72, 0, 100); viser(); } };
+  grande.onclick = e => { const d = g?.d || 0; g = null; if (d > 8) return; zoom = !zoom; if (zoom) sous(e); viser(); };
+  fiche.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { zoom = false; viser(); grande.src = b.dataset.f; fiche.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b)); if (!calme) grande.animate([{ clipPath: "circle(0 at 50% 100%)" }, { clipPath: "circle(150% at 50% 100%)" }], { duration: 500, easing: "ease-out" }); });
   fiche.showModal(); fiche.scrollTop = 0;
-  $("#prendre").onclick = () => { panier.push(p.id); const r = grande.getBoundingClientRect(); fiche.close(); majPanier(); voler(grande.cloneNode(), r); };
+  $("#prendre").onclick = () => { panier.push(p.id); const r = loupe.getBoundingClientRect(), d = new Image(); d.src = grande.src; fiche.close(); majPanier(); voler(d, r); annoncer(p); };
+}
+let minuteur;
+function annoncer(p) {
+  const a = $("#annonce"); a.innerHTML = `<span><b>${esc(p.nom)}</b> t'attend dans ton panier.</span><button type="button">Voir mon panier</button>`; a.classList.add("vue-a");
+  a.querySelector("button").onclick = () => { a.classList.remove("vue-a"); tiroir.showModal(); }; clearTimeout(minuteur); minuteur = setTimeout(() => a.classList.remove("vue-a"), 6000);
 }
 function voler(d, r) {
-  const nb = $("#nb"), b = nb.getBoundingClientRect(), hop = () => { nb.classList.remove("hop"); void nb.offsetWidth; nb.classList.add("hop"); };
+  const nb = $("#sac"), b = nb.getBoundingClientRect(), hop = () => { nb.classList.remove("hop"); void nb.offsetWidth; nb.classList.add("hop"); };
   if (calme) return; const e = document.createElement("div"); e.className = "volant"; e.append(d); document.body.append(e);
-  const x0 = r.left + r.width / 2 - 75, y0 = r.top, x1 = b.left - 62, y1 = b.top - 60;
+  const x0 = r.left + r.width / 2 - 75, y0 = r.top, x1 = b.left + b.width / 2 - 75, y1 = b.top + b.height / 2 - 75;
   e.animate([{ transform: `translate(${x0}px,${y0}px) scale(1.6)` }, { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) + 90}px) scale(1) rotate(-25deg)`, offset: .5 }, { transform: `translate(${x1}px,${y1}px) scale(.1) rotate(200deg)` }], { duration: 850, easing: "cubic-bezier(.5,0,.6,1)" }).onfinish = () => { e.remove(); hop(); };
 }
 const somme = () => F(panier.reduce((a, id) => a + parId(id).prix, 0)) + " CFA";
@@ -174,7 +228,7 @@ const message = () => { const L = panier.map(parId), n = $("#nom").value.trim(),
   return `Bonjour${n ? ", c'est " + n : ""} ! Je voudrais commander :\n${L.map(p => `• ${p.nom}${p.taille ? ` (taille ${p.taille})` : ""}${p.prix ? " : " + F(p.prix) : ""}`).join("\n")}\n${L.every(p => p.prix) ? "Total : " + somme() + " (hors livraison)" : "Peux-tu me confirmer les prix et les tailles ?"}${q ? "\nQuartier / ville : " + q : ""}`; };
 const majLien = () => { if (BOUTIQUE.whatsapp) $("#wa").href = `https://wa.me/${BOUTIQUE.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(message())}`; };
 function majPanier() {
-  garder("lpd-panier", panier); $("#nb").textContent = panier.length; $("#ouvrirPanier").setAttribute("aria-label", `Panier, ${panier.length} pièce${panier.length > 1 ? "s" : ""}`);
+  garder("lpd-panier", panier); marquer(); $("#nb").textContent = panier.length; $("#ouvrirPanier").setAttribute("aria-label", `Panier, ${panier.length} pièce${panier.length > 1 ? "s" : ""}`);
   $("#lignes").innerHTML = panier.map(parId).map(p => `<li>${visuel(p)}<span><b>${esc(p.nom)}</b><br>${[p.taille && "Taille " + esc(p.taille), p.prix && F(p.prix)].filter(Boolean).join(", ")}</span><button type="button" data-r="${esc(p.id)}" aria-label="Retirer ${esc(p.nom)}">Retirer</button></li>`).join("") || `<li class="rien">Encore vide. Va fouiller le dressing, ta pépite t’attend peut-être.</li>`;
   $("#commande").hidden = !panier.length; $("#total").textContent = panier.every(id => parId(id).prix) ? somme() : "à confirmer"; $("#info").textContent = ""; majLien();
 }
