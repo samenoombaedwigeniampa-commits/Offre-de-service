@@ -1,0 +1,14 @@
+# Caddy fournit et renouvelle le certificat HTTPS tout seul.
+services:
+  clinique:
+    build: { context: .., dockerfile: serveur/Dockerfile }
+    restart: unless-stopped
+    environment: { DERRIERE_PROXY: "1" }
+    volumes: [donnees:/donnees]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAINE:?Indiquez le nom de domaine} --to clinique:3000
+    ports: ["80:80", "443:443"]
+    volumes: [caddy:/data]
+volumes: { donnees: {}, caddy: {} }
