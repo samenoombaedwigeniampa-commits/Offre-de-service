@@ -144,5 +144,5 @@ nav{background:#fff;border-right:1px solid #dfe8f8}nav b{color:var(--ink)}nav bu
 @media(max-width:760px){nav{border:0;border-top:1px solid #dfe8f8}nav button{font-size:12px}.hero{padding:22px 20px 24px;border-radius:20px}.hero h1{font-size:28px}.ecg{width:60%;height:80px}h1{font-size:25px}h2{font-size:20px}.hero .act button{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.ecg{stroke-dasharray:none}}
 @media print{.visite,.li{box-shadow:none}}
-.tuile,.cle{justify-content:stretch}@media(min-width:761px){.rd .act{flex:none;margin-inline-start:auto}}@media(min-width:761px){.hero .ecg{top:22px}}
+.tuile,.cle{justify-content:stretch}@media(min-width:761px){.li.rd .act{flex:none;width:auto;margin-inline-start:auto}.li.rd .qui{flex:1 1 300px;max-width:none}}@media(min-width:761px){.hero .ecg{top:22px}}
 .entete button{flex:none}@media(max-width:760px){.entete>div{flex:1 1 calc(100% - 90px)}.entete .btn,.entete button{width:auto;flex:1 1 130px;padding-inline:10px}}
